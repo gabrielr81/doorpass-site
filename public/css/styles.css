@@ -253,7 +253,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .section { position: relative; padding-block: var(--section-y); }
 .section::before { content: ""; position: absolute; inset: 0 0 auto; height: 22rem; pointer-events: none; background: radial-gradient(40rem 16rem at 50% 0, var(--glow), transparent 70%); }
 .section > .wrap { position: relative; }
-.section > .wrap > h2 { margin-bottom: 2.25rem; }
+.section > .wrap > h2,
+h2:has(+ .steps),
+h2:has(+ .ticks) { margin-bottom: 2.25rem; }
 .section-lead { max-width: 40rem; color: var(--muted); margin: -1rem 0 2.25rem; }
 .section-navy { background: var(--surface); color: var(--white); border-block: 1px solid var(--line); }
 .section-navy .section-lead, .section-navy p { color: var(--muted-on-navy); }
@@ -440,6 +442,7 @@ p.crumbs a, p.crumbs a:hover, p.crumbs a:focus-visible { text-decoration: none; 
 @media (min-width: 66rem) {
   .guide-layout { grid-template-columns: minmax(0, 1fr) 18rem; gap: 3rem; }
   .guide-aside { display: grid; position: sticky; top: 5.5rem; }
+  .section:has(.related-guides) { display: none; }
 }
 
 /* Opt-in sound for the hero party (never autoplays) */
