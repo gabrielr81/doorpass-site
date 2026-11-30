@@ -55,6 +55,7 @@ test('every page uses the shared header and footer', () => {
   assert.match(header, /href="\/#pricing">Pricing<\/a>/);
   assert.match(header, /href="\/#faq">FAQ<\/a>/);
   assert.match(header, /href="\/#signup">Get started<\/a>/);
+  assert.match(header, /<\/header>\s*<a class="btn btn-primary sticky-cta" href="\/#signup" data-plan="hosted">Get started<\/a>/);
   const footer = fs.readFileSync(path.join(pub, 'partials/footer.html'), 'utf8');
   assert.match(footer, /aria-label="Brand and contact"/);
   for (const label of ['Product', "Who it's for", 'Guides', 'Compare']) assert.match(footer, new RegExp(`<h2[^>]*>${label}</h2>`), label);
@@ -81,6 +82,17 @@ test('chrome links are not underlined and body links keep a faint one', () => {
   assert.match(css, /@media \(min-width: 66rem\) \{ \.foot \{ grid-template-columns: minmax\(14rem, 1\.35fr\) repeat\(4, 1fr\); \}/);
 });
 
+test('built pages expand includes and do not link to /partials', () => {
+  const pub = path.join(root, 'public');
+  const pages = fs.readdirSync(pub, { recursive: true }).map(String).filter((f) => f.endsWith('.html') && !f.startsWith('assets/') && !f.startsWith('partials/'));
+  for (const f of pages) {
+    const built = readSite(f);
+    assert.ok(!built.includes('<!--#'), f);
+    assert.ok(!/(?:href|src)="\/partials\//.test(built), f);
+  }
+  for (const f of ['sitemap.xml', 'robots.txt', 'llms.txt']) assert.ok(!readSite(f).includes('/partials'), f);
+});
+
 test('phone menu, pricing fold, and home spacing', () => {
   const header = fs.readFileSync(path.join(root, 'public/partials/header.html'), 'utf8');
   assert.match(header, /class="nav-toggle"[^>]*aria-expanded="false"/);
@@ -93,6 +105,8 @@ test('phone menu, pricing fold, and home spacing', () => {
   const css = readSite('css/styles.css');
   assert.match(css, /@media \(max-width: 52rem\) \{[\s\S]*\.nav-toggle \{ display: inline-flex; \}/);
   assert.match(css, /body:has\(\.sticky-cta\) \.site-header \.nav \.btn \{ display: none; \}/);
+  assert.match(css, /h2:has\(\+ \.steps\),\s*h2:has\(\+ \.ticks\) \{ margin-bottom: 2\.25rem; \}/);
+  assert.match(css, /@media \(min-width: 66rem\) \{[\s\S]*\.section:has\(\.related-guides\) \{ display: none; \}/);
   assert.match(css, /h2 \{[^}]*max-width:\s*40ch/);
   assert.match(css, /\.venues \{[^}]*grid-auto-rows:\s*1fr/);
   const home = readSite('index.html');
@@ -118,6 +132,7 @@ test('product shots are an equal Sell, Ticket, Door row and guides have a sticky
     assert.match(page, /class="guide-aside"/, guide);
     assert.match(page, /class="cards related-guides"/, guide);
     assert.match(page, /<h2>Get started<\/h2>/, guide);
+    assert.match(page, /class="wrap cta-band"/, guide);
     assert.doesNotMatch(page, /Run your door on DoorPass/, guide);
     const aside = page.slice(page.indexOf('guide-aside'), page.indexOf('related-guides'));
     const cards = page.slice(page.indexOf('related-guides'), page.indexOf('cta-band'));
