@@ -403,6 +403,7 @@ input:user-invalid, select:user-invalid { border-color: var(--orange); }
 p a:not(.btn), .doc a:not(.btn) { text-decoration: underline; text-decoration-color: rgb(255 255 255 / .3); }
 p a:not(.btn):hover, p a:not(.btn):focus-visible, .doc a:not(.btn):hover, .doc a:not(.btn):focus-visible { text-decoration-color: rgb(255 255 255 / .85); }
 .doc ul { list-style: disc; padding-left: 1.3rem; }
+.doc ol { list-style: decimal; padding-left: 1.3rem; }
 .draft { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--orange); border-radius: var(--r-sm); padding: 1rem 1.25rem; margin-bottom: 2rem; font-weight: 700; }
 
 /* Comparison and use-case pages */
