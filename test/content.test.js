@@ -65,10 +65,17 @@ test('one h1 and every image has alt text', () => {
   for (const m of html.matchAll(/<img\b[^>]*>/g)) assert.match(m[0], /alt="[^"]+"/);
 });
 
-test('terms and privacy exist, are marked draft, privacy has the data sentence', () => {
+test('terms and privacy exist, name the provider and an effective date; privacy has the data sentence', () => {
   const terms = readSite('terms.html'); const privacy = readSite('privacy.html');
-  assert.match(terms, /Draft, pending attorney review/);
-  assert.match(privacy, /Draft, pending attorney review/);
+  for (const page of [terms, privacy]) {
+    assert.match(page, /Revenue Copilot/);
+    assert.match(page, /Effective date:<\/strong> December 1, 2026/);
+    assert.doesNotMatch(page, /Draft, pending attorney review|\[Company legal name\]|\[State\]/);
+  }
+  assert.match(terms, /<h1>DoorPass Terms of Service<\/h1>/);
+  assert.match(terms, /Cancellation, pausing and deletion/);
+  assert.match(privacy, /<h1>DoorPass Privacy Policy<\/h1>/);
+  assert.match(privacy, /service provider \(data processor\)/);
   assert.ok(privacy.includes('Your data stays yours: your own isolated copy'));
   assert.ok(html.includes('href="/terms.html"') && html.includes('href="/privacy.html"'));
 });
