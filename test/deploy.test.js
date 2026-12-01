@@ -36,7 +36,7 @@ test('shared chrome uses SSI and the billing redirect is unchanged', () => {
   const conf = read('nginx.conf');
   assert.match(conf, /ssi on;/);
   assert.match(conf, /location \/partials\/ \{ internal; include \/etc\/nginx\/security-headers\.conf; \}/);
-  assert.match(conf, /location ~\* \^\/billing\/\?\$ \{ return 302 https:\/\/billing\.stripe\.com\/p\/login\/test_14A5kD9Zsf5x1rxgP0fMA00; \}/);
+  assert.match(conf, /location ~\* \^\/billing\/\?\$ \{ return 302 https:\/\/billing\.stripe\.com\/p\/login\/7sY3cv6SM413emH53caMU00; \}/);
 });
 
 test('VPS compose routes demo.doorpass.vip (the home page button points there)', () => {
