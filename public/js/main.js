@@ -57,7 +57,7 @@ async function submitRequest(data, fetchImpl, endpoint) {
   }
 }
 
-const SECRET_RE = /^cs_(test|live)_[A-Za-z0-9_]+_secret_[A-Za-z0-9_]+$/;
+const SECRET_RE = /^cs_(test|live)_[A-Za-z0-9_]+_secret_(?:[A-Za-z0-9_]|%[0-9A-Fa-f]{2})+$/;
 const KEY_RE = /^pk_(test|live)_[A-Za-z0-9]+$/;
 const HOSTED_URL = 'https://checkout.stripe.com/';
 

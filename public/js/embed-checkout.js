@@ -7,7 +7,7 @@
   const STRIPE_SRC = 'https://js.stripe.com/endive/stripe.js';
   const SCRIPT_ID = 'doorpass-stripe-js';
   const TIMEOUT_MS = 8000;
-  const SECRET_RE = /^cs_(test|live)_[A-Za-z0-9_]+_secret_[A-Za-z0-9_]+$/;
+  const SECRET_RE = /^cs_(test|live)_[A-Za-z0-9_]+_secret_(?:[A-Za-z0-9_]|%[0-9A-Fa-f]{2})+$/;
   const KEY_RE = /^pk_(test|live)_[A-Za-z0-9]+$/;
 
   // Builds a Stripe.js loader. Injects the script once and reuses the promise; on timeout or error the failed

@@ -159,3 +159,14 @@ test('without JavaScript a Hosted request is not told it is signed up', () => {
   assert.ok(!t.includes("You're in."), 'no "You\'re in" before payment');
   assert.ok(t.includes("We'll email you a link to pay and finish your sign-up."));
 });
+
+test('a client secret with percent-encoded token characters is accepted unchanged', async () => {
+  const s = 'cs_test_a1B2c3D4e5F6g7H8_secret_fidnd2hqcWB%2FdXFsXwq%2BcT5ph';
+  assert.deepStrictEqual(await startCheckout(fd(), embedded({ clientSecret: s })), { ok: true, clientSecret: s, publishableKey: KEY });
+});
+
+test('a client secret with a lone % or bad percent escape or unsafe characters is rejected', async () => {
+  for (const tok of ['abc%', 'abc%zz', 'abc%2', 'ab"c', 'ab c', 'ab<c', 'ab/c']) {
+    assert.strictEqual((await startCheckout(fd(), embedded({ clientSecret: 'cs_test_a1B2_secret_' + tok }))).ok, false, tok);
+  }
+});

@@ -321,3 +321,21 @@ test('production entry point on window ignores a caller-supplied loadStripe and 
   return g.DoorPassEmbed.mountCheckout(creds(), { container: box(), loadStripe: async () => { called = true; throw new Error('x'); }, onError() {} })
     .then((r) => { assert.strictEqual(called, false); assert.strictEqual(r.ok, false); });
 });
+
+const REAL = 'cs_test_a1B2c3D4e5F6g7H8_secret_fidnd2hqcWB%2FdXFsXwq%2BcT5ph';
+
+test('a client secret with percent-encoded token characters is mounted unchanged', async () => {
+  const { factory, log } = fakeStripe();
+  const r = await mountCheckout(creds({ clientSecret: REAL }), { container: box(), loadStripe: async () => factory, onError() {} });
+  assert.strictEqual(r.ok, true);
+  assert.deepStrictEqual(log.secrets, [REAL]);
+});
+
+test('a client secret with a lone % or bad percent escape or unsafe characters is rejected', async () => {
+  for (const tok of ['abc%', 'abc%zz', 'abc%2', 'ab"c', 'ab c', 'ab<c', 'ab/c']) {
+    let loads = 0;
+    const r = await mountCheckout(creds({ clientSecret: 'cs_test_a1B2_secret_' + tok }), { container: box(), loadStripe: async () => { loads++; }, onError() {} });
+    assert.strictEqual(r.ok, false, tok);
+    assert.strictEqual(loads, 0, tok);
+  }
+});
