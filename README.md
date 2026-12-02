@@ -17,3 +17,14 @@ Marketing site for `doorpass.vip`. Static HTML, CSS and a little JavaScript, ser
 - The default request has no `hosted` field and gets `{ clientSecret, publishableKey }` (format-checked before use). If Stripe.js is blocked or the mount fails, the page makes one fallback request with `hosted=1` and goes to the `https://checkout.stripe.com/` address it returns. Without JavaScript the form still posts to n8n and gets the 303 to the hosted page.
 - Stripe is allowed only on the home page: `security-headers-signup.conf` (site CSP plus the Checkout and Stripe.js sources from Stripe's CSP guide) is included only in `location = /` and `location = /index.html` in `nginx.conf`. Every other location, including `/partials/` and `/assets/`, keeps `security-headers.conf`, which names no Stripe host. `style-src` stays `'self'`; there is no inline script or style on any page.
 - Deploy: both header files must ship. The `Dockerfile` copies both, and the VPS compose update script requires and copies `security-headers-signup.conf` (nginx will not start if the include is missing). `test/deploy.test.js` checks all of this.
+
+## Testing embedded checkout locally
+
+Dev only. `tools/dev-server.js` serves `/js/main.js` with `HOSTED_ENDPOINT` swapped for a test webhook; nginx and the Docker image never use this. The dev server sets no CSP header, so nothing else changes. The n8n test copy allows the origin `http://localhost:8080` only, so keep the port at 8080.
+
+1. `DOORPASS_TEST_ENDPOINT=https://n8n-k7si.srv2090917.hstgr.cloud/webhook/doorpass-hosted-checkout-test npm run dev`
+2. Open <http://localhost:8080> (the startup log prints a `TEST ENDPOINT` line).
+3. Pay with a Stripe test card, any future expiry, any CVC, any ZIP:
+   - success: `4242 4242 4242 4242`
+   - 3-D Secure: `4000 0027 6000 3184`
+   - declined: `4000 0000 0000 9995`
