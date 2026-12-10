@@ -11,9 +11,9 @@ test('has all v2 sections', () => {
   assert.ok(!html.includes('id="cost"'), 'pricing copy lives in #pricing, not a second section');
   const pricing = html.slice(html.indexOf('id="pricing"'), html.indexOf('id="faq"'));
   assert.ok(pricing.includes('Pricing that stays out of your way'));
-  for (const card of ['Connect your own Stripe', 'One flat price', 'No hardware']) assert.ok(pricing.includes(card), card);
+  for (const card of ['Connect your own Stripe', 'One flat price', 'No hardware', '<h3>Basic</h3>', '<h3>Trial</h3>', '<h3>Hosted</h3>', '<h3>Dedicated</h3>', '3% + $0.99', 'no DoorPass fee']) assert.ok(pricing.includes(card), card);
   const body = html.slice(html.indexOf('<body'));
-  assert.strictEqual((body.match(/Flat \$99 a month/g) || []).length, 1, 'the $99 line stays in the hero only');
+  assert.strictEqual((body.match(/flat \$99 a month/gi) || []).length, 1, 'the flat $99 line stays in the hero only');
   for (const old of ['features', 'offers', 'data', 'product', 'request']) assert.ok(!html.includes(`id="${old}"`), `old #${old} removed`);
   assert.strictEqual((html.match(/id="request-form"/g) || []).length, 1);
 });
@@ -29,6 +29,11 @@ test('never claims DoorPass processes payments or takes a cut', () => {
   for (const m of text.matchAll(/per[- ]ticket fees?/gi)) assert.match(text.slice(Math.max(0, m.index - 40), m.index), /\bno\s*$/i, 'per-ticket fee only ever appears as "No per-ticket fees"');
   assert.ok(text.includes('Connect your own Stripe'));
   assert.ok(text.includes('No per-ticket fees'));
+  // "No per-ticket fees" belongs to Hosted and Dedicated only, never Basic or Trial.
+  const plans = text.slice(text.indexOf('class="plans"'), text.indexOf('id="faq"'));
+  const card = (name) => plans.slice(plans.indexOf(`<h3>${name}</h3>`), plans.indexOf('</article>', plans.indexOf(`<h3>${name}</h3>`)));
+  for (const n of ['Basic', 'Trial']) assert.doesNotMatch(card(n), /per-ticket fee/i, n);
+  for (const n of ['Hosted', 'Dedicated']) assert.match(card(n), /No per-ticket fees/, n);
 });
 
 test('data wording is exact and never says "never hold"', () => {

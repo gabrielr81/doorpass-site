@@ -3,7 +3,7 @@ const assert = require('node:assert');
 const { readSite } = require('./helpers');
 const { startBasic, START_ENDPOINT, START_FAIL } = require('../public/js/start.js');
 
-const html = readSite('start/index.html');
+const html = readSite('start/open.html');
 const fd = (over = {}) => {
   const f = new FormData();
   for (const [k, v] of Object.entries({ name: 'Ana', venue: 'Club', email: 'a@b.co', venue_type: 'nightclub', tz: 'America/Chicago', agree: 'yes', website: '', ...over })) f.set(k, v);
@@ -61,4 +61,15 @@ test('trial code (#285): optional field, filled from ?code= only when well forme
   let body = '';
   await startBasic(fd({ code: 'DP-0A1B2C3D' }), async (url, opts) => { body = opts.body; return { ok: true, json: async () => ({ ok: true }) }; });
   assert.match(body, /code=DP-0A1B2C3D/);
+});
+
+test('/start/ is a coming-soon page with a demo CTA and no form while sign-up is parked', () => {
+  const soon = readSite('start/index.html');
+  assert.match(soon, /<h1>Online sign-up opens soon<\/h1>/);
+  assert.match(soon, /noindex/);
+  assert.doesNotMatch(soon, /<form|<input|start\.js|webhook/);
+  assert.match(soon, /href="\/#signup"/);
+  assert.match(soon, /mailto:gabriel@getrevenuecopilot\.com/);
+  const nginx = require('node:fs').readFileSync(require('node:path').join(require('./helpers').root, 'nginx.conf'), 'utf8');
+  assert.match(nginx, /location = \/start\/open\.html \{ return 302 \/start\/; \}/);
 });
