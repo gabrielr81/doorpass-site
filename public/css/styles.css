@@ -292,6 +292,10 @@ h2:has(+ .ticks) { margin-bottom: 2.25rem; }
 .plan-for { color: var(--muted); font-weight: 700; }
 .plans + .fine { margin-top: 1.25rem; }
 .sticky-cta { position: fixed; left: var(--gap); right: var(--gap); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 9; }
+.cta-sentinel { height: 1px; margin-top: -1px; pointer-events: none; }
+.sticky-cta { opacity: 0; visibility: hidden; translate: 0 120%; pointer-events: none; transition: opacity .25s ease, translate .25s ease, visibility 0s linear .25s; }
+.sticky-cta.is-shown { opacity: 1; visibility: visible; translate: 0 0; pointer-events: auto; transition: opacity .25s ease, translate .25s ease; }
+@media (prefers-reduced-motion: reduce) { .sticky-cta, .sticky-cta.is-shown { transition: none; translate: 0 0; } }
 @media (min-width: 64rem) { .sticky-cta { display: none; } }
 @media (max-width: 63.99rem) { .site-footer { padding-bottom: 6rem; } }
 
@@ -464,3 +468,12 @@ p.crumbs a, p.crumbs a:hover, p.crumbs a:focus-visible { text-decoration: none; 
 .sound-toggle[hidden] { display: none; }
 .field.check { display: flex; align-items: flex-start; gap: .6rem; }
 .field.check input { width: 1.2rem; height: 1.2rem; flex: none; margin-top: .2rem; padding: 0; accent-color: var(--orange); }
+
+/* Mobile polish: tap targets at least 44px and comfortable text on phones (Dec 9, 2026) */
+@media (max-width: 63.99rem) {
+  summary { min-height: 44px; align-items: center; }
+  .site-header .brand, .site-footer .brand { display: inline-flex; align-items: center; min-height: 44px; }
+  .foot a, .foot-bottom a, .site-footer li a { display: inline-flex; align-items: center; min-height: 44px; }
+  .crumbs a { display: inline-flex; align-items: center; min-height: 44px; }
+  .fine, .plan-trial, .crumbs, .sources, label, .site-footer, .site-footer p, .site-footer li { font-size: 1rem; }
+}
