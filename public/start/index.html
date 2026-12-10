@@ -46,6 +46,9 @@
       <option value="America/Anchorage">Alaska</option>
       <option value="Pacific/Honolulu">Hawaii</option>
     </select></div>
+  <div class="field"><label for="s-code">Trial code (optional)</label>
+    <input id="s-code" name="code" type="text" autocomplete="off" spellcheck="false" maxlength="11" pattern="[Dd][Pp]-[0-9A-Fa-f]{8}" placeholder="DP-XXXXXXXX" aria-describedby="s-code-help">
+    <small id="s-code-help">From DoorPass. Your next event gets every Hosted feature and no DoorPass fee.</small></div>
   <div class="field field-wide check"><input id="s-agree" name="agree" type="checkbox" value="yes" required><label for="s-agree">I agree to the <a href="/terms.html">terms</a> and <a href="/privacy.html">privacy policy</a>.</label></div>
   <div class="hp" aria-hidden="true"><label for="s-website">Leave this field empty</label><input id="s-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
   <button class="btn btn-primary" type="submit">Create my free venue</button>
