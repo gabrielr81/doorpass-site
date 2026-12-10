@@ -58,7 +58,9 @@ function buildBody(data, where) {
   body.set('source', sourceFor(fd.get('source'), w.search));
   body.set('page', clean(w.page).slice(0, 100));
   const q = new URLSearchParams(w.search || '');
-  for (const f of UTM_FIELDS) body.set(f, clean(q.get(f)).slice(0, 100));
+  // Tags in this page's address win; otherwise the ad tags of the page this visitor landed on (analytics.js).
+  const saved = (typeof window !== 'undefined' && window.DoorPassAnalytics && window.DoorPassAnalytics.utm()) || (where && where.utm) || {};
+  for (const f of UTM_FIELDS) body.set(f, clean(q.get(f) || saved[f]).slice(0, 100));
   for (const f of CONSENT_FIELDS) body.set(f, f === 'terms_version' ? TERMS_VERSION : clean(fd.get(f)));
   return body;
 }
