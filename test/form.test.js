@@ -102,3 +102,14 @@ test('the page shows the email and phone when sending fails', () => {
   const js = readSite('js/main.js');
   assert.ok(js.includes('gabriel@getrevenuecopilot.com') && js.includes('775-313-0714'));
 });
+
+test('demo request shows a done card instead of a blank form (Dec 10, ads)', () => {
+  const { demoDoneText } = require('../public/js/main.js');
+  assert.deepStrictEqual(demoDoneText({ name: 'Ana Ruiz', email: 'ana@club.co' }), { title: "Thanks, Ana. You're on the list.", email: ' at ana@club.co' });
+  assert.deepStrictEqual(demoDoneText({}), { title: "Thanks. You're on the list.", email: '' });
+  const card = html.match(/<div id="demo-done"[\s\S]*?<\/div>/)[0];
+  assert.match(card, /hidden/);
+  assert.match(card, /next business day/);
+  assert.match(card, /href="https:\/\/demo\.doorpass\.vip"/);
+  assert.match(readSite('js/main.js'), /if \(demo\) showDemoDone\(form, sent\)/);
+});
