@@ -194,7 +194,7 @@ test('CTAs: Get started goes to /start/, Book a demo and Dedicated go to /demo/'
   for (const p of pages) {
     const s = fs.readFileSync(p, 'utf8');
     for (const m of s.matchAll(/<a [^>]*href="([^"]*)"[^>]*>(Get started|Book a demo)<\/a>/g)) {
-      const want = m[2] === 'Get started' ? /^\/start\/(\?plan=(basic|hosted))?$/ : /^\/demo\/(\?plan=dedicated)?$/;
+      const want = m[2] === 'Get started' ? /^\/start\/(\?plan=(basic|hosted))?$/ : /^\/demo\/(\?(plan=dedicated|from=start-gate))?$/;
       assert.match(m[1], want, `${path.relative(pub, p)}: ${m[0]}`);
     }
   }
@@ -215,7 +215,7 @@ test(`gate ${GATE_OPEN ? 'ON (open)' : 'OFF (parked)'}: /start/ ${GATE_OPEN ? 's
     assert.match(nginx, parked); assert.match(nginx, openCommented); assert.doesNotMatch(nginx, open);
     assert.match(soon, /<h1>Online sign-up opens soon<\/h1>/);
     assert.doesNotMatch(soon, /<form|<input|signup\.js|webhook/);
-    assert.match(soon, /href="\/demo\/"/);
+    assert.match(soon, /href="\/demo\/(\?from=start-gate)?"/);
   }
   assert.match(flow, /noindex/, 'kept out of search either way');
   assert.ok(!readSite('sitemap.xml').includes('/start'));
@@ -225,4 +225,21 @@ test('check-email page exists and is not indexed', () => {
   const page = readSite('start/check-email.html');
   assert.match(page, /<h1>Check your email<\/h1>/);
   assert.match(page, /noindex/);
+});
+
+test('ad tags survive a click from the gated /start page (or any page) to /demo', () => {
+  const A = require('../public/js/analytics.js');
+  const mem = new Map();
+  const s = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)) };
+  assert.deepStrictEqual(A.remember('?utm_source=ig&utm_campaign=moses-dec&x=1', s), { utm_source: 'ig', utm_campaign: 'moses-dec' });
+  A.remember('?utm_source=later', s);
+  assert.deepStrictEqual(A.utm(s), { utm_source: 'ig', utm_campaign: 'moses-dec' }, 'the first ad wins');
+  assert.deepStrictEqual(A.remember('', null), null, 'no storage: nothing breaks');
+  const fd = new FormData();
+  for (const [k, v] of Object.entries({ name: 'Ana', venue: 'Club', email: 'a@b.co', source: 'demo', consent_terms: 'true' })) fd.set(k, v);
+  const body = M.buildBody(fd, { search: '?from=start-gate', page: '/demo/', utm: A.utm(s) });
+  assert.deepStrictEqual([body.get('source'), body.get('utm_source'), body.get('utm_campaign')], ['demo-start-gate', 'ig', 'moses-dec']);
+  const own = M.buildBody(fd, { search: '?utm_source=flyer', page: '/demo/', utm: A.utm(s) });
+  assert.strictEqual(own.get('utm_source'), 'flyer', "this page's own tags win");
+  assert.match(readSite('start/index.html'), /href="\/demo\/\?from=start-gate"/, 'the gate page says where the visitor came from');
 });
