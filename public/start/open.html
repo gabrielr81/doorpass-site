@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>(Sign-up form, not live yet) Start free | DoorPass Basic for one venue</title>
+<meta name="description" content="Start selling tickets and checking guests in with DoorPass Basic: free for one venue, no card, no monthly fee.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A1128">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<!--#include virtual="/partials/header.html" -->
+<main class="doc"><div class="wrap">
+<h1>Start free with DoorPass Basic</h1>
+<p>One venue, one event at a time. No card and no monthly fee. Free tickets cost nothing; on paid tickets the guest pays a DoorPass fee of 3% + $0.99, shown in the ticket price, and the rest goes straight to your bank.</p>
+<p id="start-error" class="form-status" data-state="error" role="alert" hidden></p>
+<form id="start-form" class="form" method="post" action="https://n8n-k7si.srv2090917.hstgr.cloud/webhook/doorpass-basic-signup">
+  <div class="field"><label for="s-name">Your name</label><input id="s-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="100"></div>
+  <div class="field"><label for="s-venue">Venue or organization</label><input id="s-venue" name="venue" type="text" autocomplete="organization" required minlength="2" maxlength="100"></div>
+  <div class="field"><label for="s-email">Email</label><input id="s-email" name="email" type="email" autocomplete="email" required maxlength="200"></div>
+  <div class="field"><label for="s-phone">Phone <span class="opt">(optional)</span></label><input id="s-phone" name="phone" type="tel" autocomplete="tel" maxlength="30"></div>
+  <div class="field"><label for="s-type">Venue type</label>
+    <select id="s-type" name="venue_type" required>
+      <option value="" disabled selected>Choose one</option>
+      <option value="nightclub">Nightclub</option>
+      <option value="bar">Lounge or bar</option>
+      <option value="music venue">Concert or music venue</option>
+      <option value="sports">League or club sports</option>
+      <option value="school">School</option>
+      <option value="church">Church or community group</option>
+      <option value="gym">Gym or studio</option>
+      <option value="promoter">Event promoter</option>
+      <option value="festival">Festival</option>
+      <option value="other">Other</option>
+    </select></div>
+  <div class="field"><label for="s-tz">Time zone</label>
+    <select id="s-tz" name="tz" required>
+      <option value="" disabled selected>Choose one</option>
+      <option value="America/Los_Angeles">Pacific</option>
+      <option value="America/Denver">Mountain</option>
+      <option value="America/Phoenix">Arizona</option>
+      <option value="America/Chicago">Central</option>
+      <option value="America/New_York">Eastern</option>
+      <option value="America/Anchorage">Alaska</option>
+      <option value="Pacific/Honolulu">Hawaii</option>
+    </select></div>
+  <div class="field"><label for="s-code">Trial code (optional)</label>
+    <input id="s-code" name="code" type="text" autocomplete="off" spellcheck="false" maxlength="11" pattern="[Dd][Pp]-[0-9A-Fa-f]{8}" placeholder="DP-XXXXXXXX" aria-describedby="s-code-help">
+    <small id="s-code-help">From DoorPass. Your next event gets every Hosted feature and no DoorPass fee.</small></div>
+  <div class="field field-wide check"><input id="s-agree" name="agree" type="checkbox" value="yes" required><label for="s-agree">I agree to the <a href="/terms.html">terms</a> and <a href="/privacy.html">privacy policy</a>.</label></div>
+  <div class="hp" aria-hidden="true"><label for="s-website">Leave this field empty</label><input id="s-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+  <button class="btn btn-primary" type="submit">Create my free venue</button>
+  <p id="start-status" class="form-status" role="status" aria-live="polite"></p>
+</form>
+<p>Need more than one event at a time or bigger events? <a href="/#pricing">See Hosted and Dedicated</a>.</p>
+</div></main>
+<!--#include virtual="/partials/footer.html" -->
+<script src="/js/start.js" defer></script>
+</body>
+</html>

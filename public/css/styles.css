@@ -348,6 +348,7 @@ h2:has(+ .ticks) { margin-bottom: 2.25rem; }
 .addon { margin-top: 1.5rem; padding: 1.25rem 1.5rem; border: 1px solid var(--line); border-left: 4px solid var(--orange); border-radius: var(--r-md); background: var(--surface); max-width: 46rem; }
 #pricing .cards { margin-bottom: clamp(2rem, 5vw, 3.25rem); }
 @media (min-width: 52rem) { .plans { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 78rem) { .plans { grid-template-columns: repeat(4, 1fr); } }
 
 /* FAQ */
 details { border-top: 1px solid var(--line); padding: 1.1rem 0; }

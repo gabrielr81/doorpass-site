@@ -9,4 +9,12 @@ Marketing site for `doorpass.vip`. Static HTML, CSS and a little JavaScript, ser
 - Before deploying: replace the placeholder webhook host `n8n-k7si.srv2090917.hstgr.cloud` (in `public/index.html` and `security-headers.conf`), then run `PRE_DEPLOY=1 npm test`.
 - Logo files come from the `doorpass-ticketing` repo (`public/logo.svg`, `logo-dark.svg`, `icon.svg`). Do not edit them here.
 - The logo QR opens `doorpass.vip/go`; nginx redirects `/go` (any letter case, including `/GO`) to the home page.
-- Prices on the page are mock launch prices (see the `MOCK PRICES` comment in `public/index.html`).
+- Prices on the page are the real launch prices: Basic 3% + $0.99 per paid ticket, Trial (one event, no DoorPass fee, by code), Hosted $99/month, Dedicated $499/month + $1,500 setup. "No per-ticket fees" is only ever said about Hosted and Dedicated.
+
+## Opening /start (self-serve Basic sign-up)
+
+`/start/` is a "sign-up opens soon" page. The real form is `public/start/open.html`, and nginx redirects it to `/start/` while it is parked. To open sign-up, once the end-to-end test passes and Gabriel says yes:
+
+1. `git mv public/start/index.html public/start/soon.html && git mv public/start/open.html public/start/index.html`
+2. Delete the `location = /start/open.html` line in `nginx.conf`.
+3. Update `test/start.test.js` (it reads the form from `start/open.html`) and open a PR. Gabriel merges.
