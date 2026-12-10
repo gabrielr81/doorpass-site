@@ -6,6 +6,17 @@ const CONSENT_FIELDS = ['consent_terms', 'consent_at', 'terms_version'];
 const TERMS_VERSION = '2026-12-09';
 const CONSENT_ERROR = 'Agree to the Terms of Service and Privacy Policy to continue.';
 const MAX = 200;
+// Where a request came from (#292): /demo/ sends source "demo", "demo-dedicated" (?plan=dedicated) or "demo-<from>"
+// (?from=start when /start's Dedicated choice sent them), plus the page and any utm_* tags of the visit.
+const UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign'];
+const tag = (v) => String(v == null ? '' : v).toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+function sourceFor(base, search) {
+  const q = new URLSearchParams(search || '');
+  const b = tag(base) || 'doorpass.vip';
+  if (b !== 'demo') return b;
+  const from = tag(q.get('from'));
+  return from ? `demo-${from}` : q.get('plan') === 'dedicated' ? 'demo-dedicated' : 'demo';
+}
 const HOSTED_ENDPOINT = 'https://n8n-k7si.srv2090917.hstgr.cloud/webhook/doorpass-hosted-checkout';
 const GOING = 'Taking you to secure payment...';
 const COPY = {
@@ -36,13 +47,18 @@ function applyPlan(form, plan) {
 }
 
 // Builds the body n8n expects, or null for the honeypot. data: a FormData or a form element.
-function buildBody(data) {
+// where: { search, page } of the visit (defaults to this page's address).
+function buildBody(data, where) {
+  const w = where || (typeof location !== 'undefined' ? { search: location.search, page: location.pathname } : { search: '', page: '' });
   const fd = typeof FormData !== 'undefined' && data instanceof FormData ? data : new FormData(data);
   if (clean(fd.get('website')) !== '') return null; // honeypot: pretend success, send nothing
   const body = new URLSearchParams();
   for (const f of FIELDS) body.set(f, clean(fd.get(f)));
   if (!COPY[body.get('plan')]) body.set('plan', planFor(body.get('capacity')));
-  body.set('source', 'doorpass.vip');
+  body.set('source', sourceFor(fd.get('source'), w.search));
+  body.set('page', clean(w.page).slice(0, 100));
+  const q = new URLSearchParams(w.search || '');
+  for (const f of UTM_FIELDS) body.set(f, clean(q.get(f)).slice(0, 100));
   for (const f of CONSENT_FIELDS) body.set(f, f === 'terms_version' ? TERMS_VERSION : clean(fd.get(f)));
   return body;
 }
@@ -84,7 +100,7 @@ async function startCheckout(data, fetchImpl, endpoint) {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { CONSENT_FIELDS, TERMS_VERSION, CONSENT_ERROR, submitRequest, startCheckout, buildBody, HOSTED_ENDPOINT, clean, planFor, applyPlan, FIELDS, MAX, COPY };
+if (typeof module !== 'undefined') module.exports = { sourceFor, UTM_FIELDS, CONSENT_FIELDS, TERMS_VERSION, CONSENT_ERROR, submitRequest, startCheckout, buildBody, HOSTED_ENDPOINT, clean, planFor, applyPlan, FIELDS, MAX, COPY };
 
 if (typeof document !== 'undefined') {
   const form = document.getElementById('request-form');

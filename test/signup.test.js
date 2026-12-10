@@ -5,6 +5,7 @@ const path = require('node:path');
 const { readSite, root } = require('./helpers');
 const S = require('../public/js/signup.js');
 const A = require('../public/js/signup-adapter.js');
+const M = require('../public/js/main.js');
 
 // Flip to true in the PR that opens sign-up (README, "Opening /start").
 const GATE_OPEN = false;
@@ -36,7 +37,7 @@ test('step 2 plan cards: Basic, Hosted (most popular), Dedicated; consent is ask
 });
 
 test('plan routing: Dedicated goes to the demo, Basic and Hosted sign up free first', () => {
-  assert.deepStrictEqual(S.routePlan('dedicated', ''), { redirect: '/demo/?plan=dedicated' });
+  assert.deepStrictEqual(S.routePlan('dedicated', ''), { redirect: '/demo/?plan=dedicated&from=start' });
   assert.deepStrictEqual(S.routePlan('basic', ''), { submit: true, code: '', hostedLater: false });
   assert.deepStrictEqual(S.routePlan('hosted', ''), { submit: true, code: '', hostedLater: true });
   assert.ok(S.routePlan('gold').error);
@@ -83,13 +84,91 @@ test('sign-up posts the exact fields to the existing Basic webhook and reads JSO
   assert.deepStrictEqual(await A.adapter.submitSignup(good, async () => { throw new Error('offline'); }), { ok: false, error: A.SIGNUP_FAIL });
 });
 
-test('backend gaps answer unsupported instead of calling invented endpoints', async () => {
-  for (const fn of ['confirmCode', 'resumeSetup', 'saveSetup', 'payoutsLink', 'hostedUpgrade']) {
-    assert.deepStrictEqual(await A.adapter[fn](), { ok: false, unsupported: true }, fn);
-  }
+const H = 'a'.repeat(64);
+// A fake n8n: answers each call from the list in order and records what was sent.
+function fakeN8n(...answers) {
+  const calls = [];
+  const f = async (url, opts) => { calls.push({ url, body: JSON.parse(opts.body), opts }); const a = answers.shift(); if (a instanceof Error) throw a; return { ok: true, json: async () => a }; };
+  f.calls = calls;
+  return f;
+}
+const quick = { sleep: async () => {}, delay: 0 };
+
+test('every backend call goes to a real n8n webhook (no stubs left), and the flow only talks to the adapter', () => {
   const src = readSite('js/signup-adapter.js').replace(/^\s*\/\/.*$/gm, '');  // code only, not comments
-  assert.deepStrictEqual([...new Set(src.match(/\/webhook\/[a-z-]+/g))], ['/webhook/doorpass-basic-signup']);
+  assert.deepStrictEqual([...new Set(src.match(/\/webhook\/[a-z-]+/g))].sort(), ['/webhook/doorpass-basic-confirm-code', '/webhook/doorpass-basic-setup', '/webhook/doorpass-basic-signup']);
+  assert.doesNotMatch(src, /unsupported/);
   assert.doesNotMatch(readSite('js/signup.js'), /fetch\(|webhook/, 'the flow only talks to the adapter');
+  assert.strictEqual(A.signupBody({ ...good, plan: 'hosted' }).get('plan'), 'hosted');
+  assert.strictEqual(A.signupBody({ ...good, plan: 'dedicated' }).get('plan'), 'basic');
+});
+
+test('confirm code: 6 digits only; a good answer must carry a 64-hex setup token', async () => {
+  let f = fakeN8n({ ok: true, setup: H });
+  assert.deepStrictEqual(await A.adapter.confirmCode(' ana@example.com ', '12 34 56', f), { ok: true, setup: H });
+  assert.deepStrictEqual([f.calls[0].url, f.calls[0].body], [A.CONFIRM_ENDPOINT, { email: 'ana@example.com', code: '123456' }]);
+  assert.strictEqual((await A.adapter.confirmCode('a@b.co', '12345', fakeN8n())).ok, false, 'no call for a bad code');
+  assert.deepStrictEqual(await A.adapter.confirmCode('a@b.co', '123456', fakeN8n({ ok: false, error: 'That code is not right. 4 tries left.' })), { ok: false, error: 'That code is not right. 4 tries left.' });
+  assert.strictEqual((await A.adapter.confirmCode('a@b.co', '123456', fakeN8n({ ok: true, setup: 'short' }))).ok, false);
+  assert.deepStrictEqual(await A.adapter.confirmCode('a@b.co', '123456', fakeN8n(new Error('offline'))), { ok: false, error: A.TRY_AGAIN });
+});
+
+test('setup calls: status, save (waits while the venue is set up), payouts and Hosted links are checked before use', async () => {
+  let f = fakeN8n({ ok: true, state: 'ready', venue: 'The Velvet Room', email: 'ana@example.com', plan: 'basic', plan_wanted: 'hosted', base_url: 'https://velvet.doorpass.vip' });
+  const st = await A.adapter.resumeSetup(H, f);
+  assert.deepStrictEqual([st.ok, st.state, st.email, st.plan_wanted], [true, 'ready', 'ana@example.com', 'hosted']);
+  assert.deepStrictEqual(f.calls[0].body, { op: 'status', setup: H });
+  assert.strictEqual(f.calls[0].url, A.SETUP_ENDPOINT);
+  assert.strictEqual((await A.adapter.resumeSetup('nope', fakeN8n())).expired, true, 'a bad token never leaves the page');
+  assert.strictEqual((await A.adapter.resumeSetup(H, fakeN8n({ ok: false, expired: true, error: 'gone' }))).expired, true);
+
+  let waits = 0;
+  f = fakeN8n({ ok: false, pending: true }, { ok: false, pending: true }, { ok: true, restarting: true });
+  const saved = await A.adapter.saveSetup(H, { venue_type: 'disco', capacity: '500-and-under', tz: 'Europe/Paris', event_name: 'Opening Night', event_date: '2027-01-15' }, f, { ...quick, onWait: () => { waits += 1; } });
+  assert.deepStrictEqual(saved, { ok: true, restarting: true });
+  assert.strictEqual(waits, 2);
+  assert.deepStrictEqual(f.calls[2].body, { op: 'save', setup: H, venue_type: 'other', capacity: '500-and-under', tz: '', event_name: 'Opening Night', event_date: '2027-01-15' });
+  const slow = await A.adapter.saveSetup(H, {}, fakeN8n(...Array(5).fill({ ok: false, pending: true })), { ...quick, tries: 3 });
+  assert.match(slow.error, /longer than usual/);
+  assert.strictEqual((await A.adapter.saveSetup(H, {}, fakeN8n({ ok: false, failed: true, error: 'by hand' }))).failed, true);
+
+  assert.deepStrictEqual(await A.adapter.payoutsLink(H, fakeN8n({ ok: true, url: 'https://velvet.doorpass.vip/join/abc?next=%2Fadmin%2Fpayouts' })), { ok: true, url: 'https://velvet.doorpass.vip/join/abc?next=%2Fadmin%2Fpayouts' });
+  for (const url of ['https://evil.example/', 'http://velvet.doorpass.vip/x', 'https://doorpass.vip.evil.example/', 'javascript:alert(1)']) {
+    assert.strictEqual((await A.adapter.payoutsLink(H, fakeN8n({ ok: true, url }))).ok, false, url);
+  }
+  assert.deepStrictEqual(await A.adapter.hostedUpgrade(H, fakeN8n({ ok: true, url: 'https://checkout.stripe.com/c/pay/cs_test_1' })), { ok: true, url: 'https://checkout.stripe.com/c/pay/cs_test_1' });
+  assert.strictEqual((await A.adapter.hostedUpgrade(H, fakeN8n({ ok: true, url: 'https://evil.example/' }))).ok, false);
+  assert.match((await A.adapter.hostedUpgrade(H, fakeN8n({ ok: false, error: 'This venue is already on Hosted.' }))).error, /already on Hosted/);
+});
+
+test('arriving from the email: ?setup= goes to the venue step even on another device; other markers are understood', () => {
+  const land = S.landing(`?setup=${H}&confirm=nope`);
+  assert.deepStrictEqual(land, { setup: H, confirm: '', upgraded: false, upgradeCancelled: false });
+  assert.strictEqual(S.landing('?setup=xyz').setup, '');
+  assert.strictEqual(S.landing('?confirm=expired').confirm, 'expired');
+  assert.strictEqual(S.landing('?upgraded=1').upgraded, true);
+  assert.strictEqual(S.landing('?upgrade=cancelled').upgradeCancelled, true);
+  const fresh = S.loadState(fakeStore(), `?setup=${H}`);
+  assert.deepStrictEqual([fresh.step, fresh.setup, fresh.submitted], ['venue', H, true]);
+  assert.strictEqual(S.loadState(fakeStore({ setup: H, step: 'payouts' }), '').step, 'payouts');
+  assert.strictEqual(S.loadState(fakeStore({ setup: 'bad', step: 'payouts' }), '').step, 'details');
+  assert.deepStrictEqual(S.validateEvent({}), {});
+  assert.deepStrictEqual(S.validateEvent({ event_name: 'Opening', event_date: '2027-01-15' }), {});
+  assert.ok(S.validateEvent({ event_name: 'Opening' }).event_date);
+  assert.ok(S.validateEvent({ event_date: '2027-01-15' }).event_name);
+});
+
+test('/demo requests carry their source, page and UTM tags', () => {
+  assert.strictEqual(M.sourceFor('demo', ''), 'demo');
+  assert.strictEqual(M.sourceFor('demo', '?plan=dedicated'), 'demo-dedicated');
+  assert.strictEqual(M.sourceFor('demo', '?plan=dedicated&from=start'), 'demo-start');
+  assert.strictEqual(M.sourceFor('demo', '?from=<script>'), 'demo-script');
+  assert.strictEqual(M.sourceFor('', ''), 'doorpass.vip');
+  const fd = new FormData();
+  for (const [k, v] of Object.entries({ name: 'Ana', venue: 'Club', email: 'a@b.co', source: 'demo', consent_terms: 'true' })) fd.set(k, v);
+  const body = M.buildBody(fd, { search: '?plan=dedicated&from=start&utm_source=flyer&utm_campaign=reno-dec', page: '/demo/' });
+  assert.deepStrictEqual([body.get('source'), body.get('page'), body.get('utm_source'), body.get('utm_medium'), body.get('utm_campaign')], ['demo-start', '/demo/', 'flyer', '', 'reno-dec']);
+  assert.match(readSite('demo/index.html'), /<input type="hidden" name="source" value="demo">/, 'the no-JavaScript form says where it came from too');
 });
 
 test('flow page: progress, back buttons, accessible errors, mobile inputs, no inline script', () => {
