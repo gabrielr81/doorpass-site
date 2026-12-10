@@ -22,6 +22,8 @@
   <progress id="signup-progress" class="signup-progress" value="1" max="6" aria-labelledby="signup-progress-label"></progress>
 </div>
 
+<p id="signup-notice" class="code-note" role="status" aria-live="polite" hidden></p>
+
 <p id="signup-nojs" class="signup-card">Sign-up needs JavaScript. <a href="/demo/" data-umami-event="book-demo">Book a demo</a> and we will set you up, or email <a href="mailto:gabriel@getrevenuecopilot.com">gabriel@getrevenuecopilot.com</a>.</p>
 
 <div id="signup-flow" hidden>
@@ -61,7 +63,7 @@
 
 <section data-step="email" class="signup-card" aria-labelledby="h-email" hidden>
   <h2 id="h-email" tabindex="-1">Check your email</h2>
-  <p class="signup-sub">We sent a confirmation to <strong data-email></strong>. Open it and tap the button to set up your venue. The link works once, so open it soon.</p>
+  <p class="signup-sub">We sent a confirmation to <strong data-email></strong>. Tap the button in it, or type its 6-digit code here. Both work once, so use them today.</p>
   <form novalidate>
     <div class="field"><label for="su-confirm">Or enter the 6-digit code</label><input id="su-confirm" data-field="confirm" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" aria-describedby="err-confirm"><p class="field-error" id="err-confirm" data-error="confirm" hidden></p></div>
     <p class="form-status" data-status role="status" aria-live="polite"></p>
@@ -90,8 +92,9 @@
   <h2 id="h-event" tabindex="-1">Your first event</h2>
   <p class="signup-sub">Optional. You can add or change it any time.</p>
   <form novalidate>
-    <div class="field"><label for="su-ename">Event name</label><input id="su-ename" data-field="event_name" type="text" maxlength="100" placeholder="Friday Night Live"></div>
-    <div class="field"><label for="su-edate">Date</label><input id="su-edate" data-field="event_date" type="date"></div>
+    <div class="field"><label for="su-ename">Event name</label><input id="su-ename" data-field="event_name" type="text" maxlength="100" placeholder="Friday Night Live" aria-describedby="err-ename"><p class="field-error" id="err-ename" data-error="event_name" hidden></p></div>
+    <div class="field"><label for="su-edate">Date</label><input id="su-edate" data-field="event_date" type="date" aria-describedby="err-edate"><p class="field-error" id="err-edate" data-error="event_date" hidden></p></div>
+    <p class="form-status" data-status role="status" aria-live="polite"></p>
     <div class="signup-actions"><button class="btn btn-ghost" type="button" data-back="venue">Back</button><button class="btn btn-primary" type="submit">Continue</button></div>
   </form>
 </section>
@@ -106,6 +109,7 @@
   </ul>
   <form novalidate>
     <p><button class="btn btn-ghost btn-block" type="button" data-payouts>Set up payouts with Stripe</button></p>
+    <p class="signup-sub">Opens your venue in a new tab: choose your sign-in, then Stripe asks for your bank details.</p>
     <p class="form-status" data-status role="status" aria-live="polite"></p>
     <div class="signup-actions"><button class="btn btn-ghost" type="button" data-back="event">Back</button><button class="btn btn-primary" type="submit">Finish setup</button></div>
     <p class="legal-note">By continuing you agree to our <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
@@ -115,6 +119,7 @@
 <section data-step="done" class="signup-card" aria-labelledby="h-done" hidden>
   <h2 id="h-done" tabindex="-1">You're all set</h2>
   <p class="signup-sub">Your sign-in link is on its way to <strong data-email></strong>. Open it on the phone or laptop you'll use at the door.</p>
+  <p class="signup-sub" data-done-note></p>
   <div class="signup-actions"><a class="btn btn-primary" href="https://demo.doorpass.vip">Try the live demo</a></div>
 </section>
 

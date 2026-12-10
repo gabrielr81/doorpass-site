@@ -9,7 +9,17 @@ const DEMO_URL = '/demo/';
 // Terms/Privacy consent (Gabriel, Dec 9, 2026): required on step 1, unchecked by default. Bump TERMS_VERSION when the Terms or Privacy Policy change.
 const TERMS_VERSION = '2026-12-09';
 const CONSENT_ERROR = 'Agree to the Terms of Service and Privacy Policy to continue.';
-const KEEP = ['step', 'name', 'email', 'venue', 'plan', 'code', 'consent_terms', 'consent_at', 'venue_type', 'capacity', 'tz', 'event_name', 'event_date', 'submitted'];
+const KEEP = ['step', 'name', 'email', 'venue', 'plan', 'code', 'consent_terms', 'consent_at', 'venue_type', 'capacity', 'tz', 'event_name', 'event_date', 'submitted', 'setup', 'upgraded'];
+// The one-time setup token from confirming the email (link or 6-digit code). It proves the email, so it lets a visitor
+// who opened the link on another phone or laptop go straight to the venue step. Kept only in this tab (sessionStorage).
+const SETUP_TOKEN = /^[0-9a-f]{64}$/;
+// What the confirm link says when it cannot set a venue up (n8n redirects to /start/open.html?confirm=<reason>).
+const CONFIRM_MESSAGES = {
+  done: 'This email is already confirmed. Your sign-in link is in your inbox.',
+  has_venue: 'This email already has a free DoorPass venue. Sign in to it from the email we sent you.',
+  expired: 'That confirm link has expired. Sign up again to get a new one.',
+  invalid: 'That confirm link did not work. Check you opened the whole link, or sign up again.',
+};
 
 function codeFromQuery(search) {
   const c = String(new URLSearchParams(search || '').get('code') || '').trim().toUpperCase();
@@ -37,7 +47,7 @@ function validatePlan(d) {
 // What choosing a plan does. Dedicated never signs up online: it goes to the demo request.
 // Basic and Hosted both create a free Basic venue now (payment is never up front); a trial code rides along.
 function routePlan(plan, code) {
-  if (plan === 'dedicated') return { redirect: DEMO_URL + '?plan=dedicated' };
+  if (plan === 'dedicated') return { redirect: DEMO_URL + '?plan=dedicated&from=start' };
   if (plan !== 'basic' && plan !== 'hosted') return { error: 'Choose a plan.' };
   return { submit: true, code: CODE.test(code || '') ? code : '', hostedLater: plan === 'hosted' && !CODE.test(code || '') };
 }
@@ -51,9 +61,35 @@ function consentFields(s, now) {
 function stepIndex(step) { const i = STEPS.indexOf(step); return i < 0 ? 0 : i; }
 // The furthest step the saved answers allow, so a stored step can't skip validation.
 function allowedStep(s) {
+  if (SETUP_TOKEN.test(String(s.setup || ''))) return STEPS.includes(s.step) && stepIndex(s.step) >= stepIndex('venue') ? s.step : 'venue';
   if (Object.keys(validateDetails(s)).length) return 'details';
   if (!s.submitted) return 'plan';
   return STEPS.includes(s.step) && stepIndex(s.step) >= stepIndex('email') ? s.step : 'email';
+}
+
+// What the address says on arrival: ?setup=<token> (confirmed by link), ?confirm=<reason> (link did not set up),
+// ?upgraded=1 / ?upgrade=cancelled (back from Hosted checkout).
+function landing(search) {
+  const q = new URLSearchParams(search || '');
+  const setup = String(q.get('setup') || '');
+  const confirm = String(q.get('confirm') || '');
+  return {
+    setup: SETUP_TOKEN.test(setup) ? setup : '',
+    confirm: CONFIRM_MESSAGES[confirm] ? confirm : '',
+    upgraded: q.get('upgraded') === '1',
+    upgradeCancelled: q.get('upgrade') === 'cancelled',
+  };
+}
+
+// The first event is optional, but a name needs a date and a date needs a name.
+function validateEvent(d) {
+  const errors = {};
+  const name = clean(d && d.event_name, 100);
+  const date = clean(d && d.event_date, 10);
+  if (name && !/^\d{4}-\d{2}-\d{2}$/.test(date)) errors.event_date = 'Pick a date, or clear the name to skip this.';
+  if (!name && date) errors.event_name = 'Give the event a name, or clear the date to skip this.';
+  if (name && name.length < 2) errors.event_name = 'Give the event a name.';
+  return errors;
 }
 
 function loadState(storage, search) {
@@ -66,6 +102,9 @@ function loadState(storage, search) {
   const q = codeFromQuery(search);
   if (q) out.code = q;
   if (out.code && !CODE.test(out.code)) delete out.code;
+  if (out.setup && !SETUP_TOKEN.test(out.setup)) delete out.setup;
+  const land = landing(search);
+  if (land.setup) { out.setup = land.setup; out.submitted = true; if (stepIndex(out.step) < stepIndex('venue')) out.step = 'venue'; }
   out.step = allowedStep(out);
   return out;
 }
@@ -76,13 +115,20 @@ function saveState(storage, s) {
   try { storage && storage.setItem(STORE_KEY, JSON.stringify(out)); } catch (e) { /* private mode: keep going */ }
 }
 
-if (typeof module !== 'undefined') module.exports = { TERMS_VERSION, CONSENT_ERROR, consentFields, STEPS, STEP_LABELS, PLANS, STORE_KEY, DEMO_URL, codeFromQuery, validateDetails, validatePlan, routePlan, allowedStep, loadState, saveState };
+if (typeof module !== 'undefined') module.exports = { TERMS_VERSION, CONSENT_ERROR, CONFIRM_MESSAGES, consentFields, STEPS, STEP_LABELS, PLANS, STORE_KEY, DEMO_URL, codeFromQuery, validateDetails, validatePlan, validateEvent, routePlan, allowedStep, landing, loadState, saveState };
 
 if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
   const root = document.getElementById('signup-flow');
   const api = window.DoorPassSignupAdapter;
   const store = (() => { try { return window.sessionStorage; } catch (e) { return null; } })();
+  const land = landing(location.search);
   let state = loadState(store, location.search);
+  // The token is in this tab's storage now; take it (and the other one-time markers) out of the address bar and history.
+  if (land.setup || land.confirm || land.upgraded || land.upgradeCancelled) {
+    const q = new URLSearchParams(location.search);
+    for (const k of ['setup', 'confirm', 'upgraded', 'upgrade']) q.delete(k);
+    try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '')); } catch (e) { /* old browser: keep going */ }
+  }
   const $ = (sel, el) => (el || root).querySelector(sel);
   const $$ = (sel, el) => [...(el || root).querySelectorAll(sel)];
   root.hidden = false;
@@ -114,7 +160,9 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
       note.hidden = !state.code;
       const c = $('#code-value'); if (c) c.textContent = state.code || '';
     }
-    for (const el of $$('[data-email]')) el.textContent = state.email || '';
+    for (const el of $$('[data-email]')) el.textContent = state.email || 'your email';
+    const done = $('[data-done-note]');
+    if (done) done.textContent = state.upgraded ? 'Hosted is on: $99 a month, no DoorPass fee on tickets. Your receipt is on its way.' : '';
     const later = $('#hosted-later'); if (later) later.hidden = state.plan !== 'hosted' || Boolean(state.code);
   }
 
@@ -148,6 +196,14 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
       else if (input.type === 'checkbox') state[input.dataset.field] = input.checked ? 'yes' : '';
       else state[input.dataset.field] = clean(input.value, 200);
     }
+  }
+
+  // A message that is not about one step (the confirm link, an expired setup link).
+  function notice(text) {
+    const el = document.getElementById('signup-notice');
+    if (!el) return;
+    el.textContent = text || '';
+    el.hidden = !text;
   }
 
   function status(section, text, isError) {
@@ -184,9 +240,10 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
     button.disabled = true;
     status(section, 'Creating your venue...');
     const hp = $('[name="website"]', section);
+    if (!state.tz && window.Intl) state.tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const res = await api.submitSignup({
-      name: state.name, venue: state.venue, email: state.email, agree: 'yes', code: route.code, ...consentFields(state),
-      tz: state.tz || (window.Intl ? Intl.DateTimeFormat().resolvedOptions().timeZone : ''), website: hp ? hp.value : '',
+      name: state.name, venue: state.venue, email: state.email, agree: 'yes', code: route.code, plan: state.plan, ...consentFields(state),
+      tz: state.tz || '', website: hp ? hp.value : '',
     });
     button.disabled = false;
     if (!res.ok) { status(section, res.error, true); return; }
@@ -201,41 +258,101 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
     const code = clean($('[data-field="confirm"]', section).value, 6);
     if (!/^[0-9]{6}$/.test(code)) { setErrors(section, { confirm: 'Enter the 6-digit code from the email.' }); return; }
     setErrors(section, {});
+    const button = $('button[type="submit"]', section);
+    button.disabled = true;
+    status(section, 'Checking...');
     const res = await api.confirmCode(state.email, code);
-    if (res.ok) { show('venue'); return; }
-    status(section, res.unsupported ? 'Use the button in the email for now. It finishes your setup.' : (res.error || 'That code did not work.'), true);
+    button.disabled = false;
+    if (res.ok) { state.setup = res.setup; status(section, ''); show('venue'); return; }
+    status(section, res.error || 'That code did not work.', true);
   });
 
   $('[data-resend]').addEventListener('click', async () => {
     const section = $('[data-step="email"]');
     status(section, 'Sending a new email...');
-    const res = await api.submitSignup({ name: state.name, venue: state.venue, email: state.email, agree: 'yes', code: state.code || '', tz: state.tz || '', ...consentFields(state) });
+    const res = await api.submitSignup({ name: state.name, venue: state.venue, email: state.email, agree: 'yes', code: state.code || '', plan: state.plan, tz: state.tz || '', ...consentFields(state) });
     status(section, res.ok ? 'Sent. Check your inbox and spam folder.' : res.error, !res.ok);
   });
 
   $('[data-step="venue"] form').addEventListener('submit', (e) => { e.preventDefault(); read($('[data-step="venue"]')); show('event'); });
-  $('[data-step="event"] form').addEventListener('submit', (e) => { e.preventDefault(); read($('[data-step="event"]')); show('payouts'); });
+  const waiting = (section) => () => status(section, 'Your venue is almost ready. This takes about 3 minutes; keep this page open.');
+  // A setup link that expired or a venue we finish by hand: the visitor's venue still arrives by email.
+  function setupEnded(res) {
+    notice(res.error);
+    show('done');
+  }
 
+  // The venue and first-event answers are saved into the new venue here, before payouts, so "Set up payouts" can leave
+  // the page without losing them.
+  $('[data-step="event"] form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const section = $('[data-step="event"]');
+    read(section);
+    if (!setErrors(section, validateEvent(state))) return;
+    if (!state.setup) { show('payouts'); return; }
+    const button = $('button[type="submit"]', section);
+    button.disabled = true;
+    status(section, 'Saving...');
+    const res = await api.saveSetup(state.setup, { venue_type: state.venue_type, capacity: state.capacity, tz: state.tz, event_name: state.event_name, event_date: state.event_date }, undefined, { onWait: waiting(section) });
+    button.disabled = false;
+    if (res.ok) { status(section, ''); show('payouts'); return; }
+    if (res.expired || res.failed) { setupEnded(res); return; }
+    status(section, res.error, true);
+  });
+
+  // Opens the venue's own Get paid page in a new tab (the visitor picks their sign-in first), so this page stays open
+  // for Finish setup. The tab is opened on the click itself so pop-up blockers allow it.
   $('[data-payouts]').addEventListener('click', async () => {
     const section = $('[data-step="payouts"]');
-    const res = await api.payoutsLink();
-    if (res.ok && res.url) { location.assign(res.url); return; }
-    status(section, 'Your sign-in email has a Get paid link. Payouts are set up in your own venue, with Stripe.');
+    if (!state.setup) { status(section, 'Your sign-in email has a Get paid link. Payouts are set up in your own venue, with Stripe.'); return; }
+    let tab = null;
+    try { tab = window.open('', '_blank'); if (tab) tab.opener = null; } catch (err) { tab = null; }
+    status(section, 'Opening your venue...');
+    const res = await api.payoutsLink(state.setup, undefined, { onWait: waiting(section) });
+    if (res.ok) {
+      status(section, 'Choose your sign-in in the new tab, then Stripe asks for your bank details. Come back here to finish.');
+      if (tab) tab.location.href = res.url; else location.assign(res.url);
+      return;
+    }
+    if (tab) tab.close();
+    if (res.expired || res.failed) { setupEnded(res); return; }
+    status(section, res.error, true);
   });
 
   $('[data-step="payouts"] form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const section = $('[data-step="payouts"]');
-    await api.saveSetup({ venue_type: state.venue_type, capacity: state.capacity, tz: state.tz, event_name: state.event_name, event_date: state.event_date });
-    if (state.plan === 'hosted' && !state.code) {
-      const up = await api.hostedUpgrade();
-      if (up.ok && up.url) { location.assign(up.url); return; }
+    if (state.plan === 'hosted' && !state.code && state.setup && !state.upgraded) {
+      const button = $('button[type="submit"]', section);
+      button.disabled = true;
+      status(section, 'Taking you to secure payment...');
+      const up = await api.hostedUpgrade(state.setup, undefined, { onWait: waiting(section) });
+      if (up.ok) { location.assign(up.url); return; }
+      button.disabled = false;
+      if (up.expired || up.failed) { setupEnded(up); return; }
+      status(section, up.error, true);
+      return;
     }
     status(section, '');
     show('done');
   });
 
-  const setup = new URLSearchParams(location.search).get('setup');
-  if (setup) api.resumeSetup(setup).then((r) => { if (r.ok) { state.submitted = true; show('venue'); } });
+  if (land.confirm) notice(CONFIRM_MESSAGES[land.confirm]);
+  if (land.upgraded) { state.upgraded = true; state.step = 'done'; }
+  // Cancelled Hosted checkout: carry on as Basic, so Finish does not send them back to checkout.
+  if (land.upgradeCancelled && state.plan === 'hosted') state.plan = 'basic';
   show(state.step, false);
+  if (land.upgradeCancelled && state.step === 'payouts') status($('[data-step="payouts"]'), 'Hosted billing was not started. You are on free Basic; finish now, or switch to Hosted later from your venue.');
+  // Back from the email link: fill in who this is (the link may have been opened on another device) and check the link.
+  if (land.setup) {
+    api.resumeSetup(state.setup).then((r) => {
+      if (!r.ok) { delete state.setup; saveState(store, state); if (r.expired) setupEnded(r); else notice(r.error); return; }
+      if (r.email) state.email = r.email;
+      if (r.venue) state.venue = r.venue;
+      if (!state.plan) state.plan = r.plan_wanted;
+      if (r.state === 'failed') { setupEnded({ error: 'We are finishing your setup by hand. Gabriel will email your sign-in link within 2 days.' }); return; }
+      saveState(store, state);
+      fill();
+    });
+  }
 }
