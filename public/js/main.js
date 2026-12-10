@@ -148,6 +148,7 @@ if (typeof document !== 'undefined') {
       if (result.ok) {
         form.reset();
         if (!demo) applyPlan(form, 'hosted');
+        if (demo && window.DoorPassAnalytics) window.DoorPassAnalytics.track('demo-submitted', plan);
         status.textContent = demo ? DEMO_DONE : COPY[plan].done;
       } else {
         status.dataset.state = 'error';

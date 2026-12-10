@@ -17,7 +17,7 @@ test('has all v2 sections', () => {
   for (const old of ['features', 'offers', 'data', 'product', 'request']) assert.ok(!html.includes(`id="${old}"`), `old #${old} removed`);
   assert.strictEqual((html.match(/id="request-form"/g) || []).length, 0, 'the home page links to /start/ and /demo/ instead of a form');
   const cta = html.slice(html.indexOf('id="signup"'));
-  assert.match(cta, /href="\/start\/">Get started/); assert.match(cta, /href="\/demo\/">Book a demo/);
+  assert.match(cta, /href="\/start\/"[^>]*>Get started/); assert.match(cta, /href="\/demo\/"[^>]*>Book a demo/);
   assert.strictEqual((readSite('demo/index.html').match(/id="request-form"/g) || []).length, 1);
 });
 
@@ -77,7 +77,7 @@ test('terms and privacy exist, name the provider and an effective date; privacy 
   const terms = readSite('terms.html'); const privacy = readSite('privacy.html');
   for (const page of [terms, privacy]) {
     assert.match(page, /Revenue Copilot/);
-    assert.match(page, /Effective date:<\/strong> December 1, 2026/);
+    assert.match(page, /Last updated:<\/strong> December 9, 2026 &middot; Version 2026-12-09/);
     assert.doesNotMatch(page, /Draft, pending attorney review|\[Company legal name\]|\[State\]/);
   }
   assert.match(terms, /<h1>DoorPass Terms of Service<\/h1>/);

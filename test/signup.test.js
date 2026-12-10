@@ -120,7 +120,7 @@ test('CTAs: Get started goes to /start/, Book a demo and Dedicated go to /demo/'
     }
   }
   const home = readSite('index.html');
-  assert.match(home, /href="\/demo\/\?plan=dedicated">Book a demo/);
+  assert.match(home, /href="\/demo\/\?plan=dedicated"[^>]*>Book a demo/);
   const demo = readSite('demo/index.html');
   assert.match(demo, /<form id="request-form"[^>]*data-mode="demo"/);
   assert.match(demo, /action="https:\/\/n8n-k7si\.srv2090917\.hstgr\.cloud\/webhook\/doorpass-request"/);

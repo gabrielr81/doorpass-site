@@ -54,8 +54,8 @@ test('every page uses the shared header and footer', () => {
   assert.match(header, /href="\/#built-for">Who it's for<\/a>/);
   assert.match(header, /href="\/#pricing">Pricing<\/a>/);
   assert.match(header, /href="\/#faq">FAQ<\/a>/);
-  assert.match(header, /href="\/start\/">Get started<\/a>/);
-  assert.match(header, /<\/header>\s*<a class="btn btn-primary sticky-cta" href="\/start\/">Get started<\/a>/);
+  assert.match(header, /href="\/start\/"[^>]*>Get started<\/a>/);
+  assert.match(header, /<\/header>\s*<a class="btn btn-primary sticky-cta" href="\/start\/"[^>]*>Get started<\/a>/);
   const footer = fs.readFileSync(path.join(pub, 'partials/footer.html'), 'utf8');
   assert.match(footer, /aria-label="Brand and contact"/);
   for (const label of ['Product', "Who it's for", 'Guides', 'Compare']) assert.match(footer, new RegExp(`<h2[^>]*>${label}</h2>`), label);
@@ -63,7 +63,7 @@ test('every page uses the shared header and footer', () => {
   assert.match(footer, /© 2026 DoorPass/);
   assert.match(footer, /class="foot-bottom"/);
   const home = readSite('index.html');
-  assert.match(home, /href="\/start\/">Get started<\/a>/);
+  assert.match(home, /href="\/start\/"[^>]*>Get started<\/a>/);
   assert.match(home, /href="\/terms.html"/);
   assert.match(home, /href="\/privacy.html"/);
 });
