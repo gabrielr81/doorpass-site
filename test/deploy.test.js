@@ -44,3 +44,21 @@ test('VPS compose routes demo.doorpass.vip (the home page button points there)',
   assert.match(c, /Host\(`demo\.doorpass\.vip`\)/);
   assert.match(c, /redirectregex\.permanent=false/);
 });
+
+test('redirects built by nginx are relative (absolute_redirect off at server level)', () => {
+  const conf = read('nginx.conf');
+  const server = conf.slice(conf.search(/^\s*server\s*\{/m));
+  assert.match(server, /^\s*absolute_redirect off;/m);
+  assert.ok(conf.indexOf('absolute_redirect off;') < conf.indexOf('location'), 'set before the location blocks');
+});
+
+test('/privacy and /terms (with or without trailing slash) redirect (301) to the .html pages', () => {
+  const conf = read('nginx.conf');
+  for (const page of ['privacy', 'terms']) {
+    const m = conf.match(new RegExp(`^\\s*location (~\\*) \\^\\/${page}\\/\\?\\$ \\{ return 301 \\/${page}\\.html; \\}`, 'm'));
+    assert.ok(m, `expected a case-insensitive /${page} redirect`);
+    const re = new RegExp(`^\\/${page}\\/?$`, 'i');
+    for (const path of [`/${page}`, `/${page}/`]) assert.ok(re.test(path), path);
+    assert.ok(!re.test(`/${page}.html`), `/${page}.html must not redirect to itself`);
+  }
+});
