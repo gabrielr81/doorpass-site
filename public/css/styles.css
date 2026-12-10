@@ -514,3 +514,10 @@ p.crumbs a, p.crumbs a:hover, p.crumbs a:focus-visible { text-decoration: none; 
 .code-note { padding: .75rem 1rem; border-left: 4px solid var(--orange); background: var(--surface); border-radius: var(--r-sm); color: var(--muted-on-navy); }
 .linklike { background: none; border: 0; padding: 0; font: inherit; color: var(--white); text-decoration: underline; cursor: pointer; min-height: 44px; }
 .signup-help { margin-top: 1.5rem; color: var(--muted-on-navy); text-align: center; }
+/* Terms/Privacy consent checkbox (Dec 9, 2026): 44px tap target on the box and the label, 16px text. */
+.field.check.consent { align-items: center; gap: 0; margin-top: 1rem; }
+.field.check.consent input { width: 1.4rem; height: 1.4rem; margin: 0 .25rem 0 0; }
+.field.check.consent label { display: block; align-content: center; min-height: 44px; padding: 0 0 0 .35rem; font-size: 1rem; cursor: pointer; flex: 1; }
+.field.check.consent input[aria-invalid="true"] { outline: 2px solid var(--orange); outline-offset: 2px; }
+.consent + .field-error { margin: .25rem 0 .75rem 2rem; }
+.legal-note { margin: .9rem 0 0; font-size: 1rem; color: var(--muted-on-navy); text-align: center; }

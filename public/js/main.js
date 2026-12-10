@@ -1,6 +1,10 @@
 // DoorPass site: request form (now on /demo/, data-mode="demo": always a plain request). Hosted (JavaScript on): n8n creates a Stripe Checkout and the browser goes there,
 // then to /welcome.html. Dedicated, or JavaScript off: plain POST to n8n, then /thanks.html?plan=.
 const FIELDS = ['name', 'venue', 'email', 'phone', 'venue_type', 'capacity', 'plan'];
+// Terms/Privacy consent (Gabriel, Dec 9, 2026). Bump TERMS_VERSION when the Terms or Privacy Policy change.
+const CONSENT_FIELDS = ['consent_terms', 'consent_at', 'terms_version'];
+const TERMS_VERSION = '2026-12-09';
+const CONSENT_ERROR = 'Agree to the Terms of Service and Privacy Policy to continue.';
 const MAX = 200;
 const HOSTED_ENDPOINT = 'https://n8n-k7si.srv2090917.hstgr.cloud/webhook/doorpass-hosted-checkout';
 const GOING = 'Taking you to secure payment...';
@@ -39,6 +43,7 @@ function buildBody(data) {
   for (const f of FIELDS) body.set(f, clean(fd.get(f)));
   if (!COPY[body.get('plan')]) body.set('plan', planFor(body.get('capacity')));
   body.set('source', 'doorpass.vip');
+  for (const f of CONSENT_FIELDS) body.set(f, f === 'terms_version' ? TERMS_VERSION : clean(fd.get(f)));
   return body;
 }
 
@@ -79,7 +84,7 @@ async function startCheckout(data, fetchImpl, endpoint) {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { submitRequest, startCheckout, buildBody, HOSTED_ENDPOINT, clean, planFor, applyPlan, FIELDS, MAX, COPY };
+if (typeof module !== 'undefined') module.exports = { CONSENT_FIELDS, TERMS_VERSION, CONSENT_ERROR, submitRequest, startCheckout, buildBody, HOSTED_ENDPOINT, clean, planFor, applyPlan, FIELDS, MAX, COPY };
 
 if (typeof document !== 'undefined') {
   const form = document.getElementById('request-form');
@@ -96,8 +101,31 @@ if (typeof document !== 'undefined') {
       if (capacity) capacity.value = plan === 'dedicated' ? 'over-500' : capacity.value === 'over-500' ? '' : capacity.value;
     }));
     if (capacity && !demo) capacity.addEventListener('change', () => applyPlan(form, planFor(capacity.value)));
+    // Consent checkbox: inline error instead of the browser bubble, and the time of consent for the payload.
+    const consent = form.querySelector('[name="consent_terms"]');
+    const consentErr = form.querySelector('[data-error="consent_terms"]');
+    const consentAt = form.querySelector('[name="consent_at"]');
+    function showConsent(ok) {
+      if (consentErr) { consentErr.textContent = ok ? '' : CONSENT_ERROR; consentErr.hidden = ok; }
+      if (consent) { if (ok) consent.removeAttribute('aria-invalid'); else consent.setAttribute('aria-invalid', 'true'); }
+    }
+    // The browser blocks submit before our handler when a required box is unchecked: catch its invalid event.
+    if (consent) consent.addEventListener('invalid', (event) => { event.preventDefault(); showConsent(false); });
+    if (consent) consent.addEventListener('change', () => {
+      if (consent.checked) { if (consentAt && !consentAt.value) consentAt.value = new Date().toISOString(); showConsent(true); }
+      else if (consentAt) consentAt.value = '';
+    });
     form.addEventListener('submit', async (event) => {
+      if (consent && !consent.checked) {
+        event.preventDefault();
+        const othersMissing = [...form.elements].some((el) => el !== consent && el.willValidate && !el.checkValidity());
+        if (othersMissing) form.reportValidity(); // the browser shows its own messages for the other fields
+        showConsent(false);
+        if (!othersMissing) consent.focus();
+        return;
+      }
       if (!form.checkValidity()) return; // the browser shows its own messages
+      if (consentAt && !consentAt.value) consentAt.value = new Date().toISOString();
       event.preventDefault();
       const plan = demo ? planFor(capacity ? capacity.value : '') : (form.dataset.plan || 'hosted');
       const button = form.querySelector('button[type="submit"]');

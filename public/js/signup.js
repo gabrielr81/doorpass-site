@@ -6,7 +6,10 @@ const PLANS = ['basic', 'hosted', 'dedicated'];
 const CODE = /^DP-[0-9A-F]{8}$/;
 const STORE_KEY = 'doorpass-signup-v1';
 const DEMO_URL = '/demo/';
-const KEEP = ['step', 'name', 'email', 'venue', 'plan', 'code', 'agree', 'venue_type', 'capacity', 'tz', 'event_name', 'event_date', 'submitted'];
+// Terms/Privacy consent (Gabriel, Dec 9, 2026): required on step 1, unchecked by default. Bump TERMS_VERSION when the Terms or Privacy Policy change.
+const TERMS_VERSION = '2026-12-09';
+const CONSENT_ERROR = 'Agree to the Terms of Service and Privacy Policy to continue.';
+const KEEP = ['step', 'name', 'email', 'venue', 'plan', 'code', 'consent_terms', 'consent_at', 'venue_type', 'capacity', 'tz', 'event_name', 'event_date', 'submitted'];
 
 function codeFromQuery(search) {
   const c = String(new URLSearchParams(search || '').get('code') || '').trim().toUpperCase();
@@ -21,13 +24,13 @@ function validateDetails(d) {
   if (clean(d && d.name).length < 2) errors.name = 'Enter your name.';
   if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(clean(d && d.email, 200))) errors.email = 'Enter a valid email address.';
   if (clean(d && d.venue).length < 2) errors.venue = 'Enter your venue or organization name.';
+  if (!(d && d.consent_terms === 'yes')) errors.consent_terms = CONSENT_ERROR;
   return errors;
 }
 
 function validatePlan(d) {
   const errors = {};
   if (!PLANS.includes(d && d.plan)) errors.plan = 'Choose a plan.';
-  else if (d.plan !== 'dedicated' && d.agree !== 'yes') errors.agree = 'Accept the terms to continue.';
   return errors;
 }
 
@@ -37,6 +40,12 @@ function routePlan(plan, code) {
   if (plan === 'dedicated') return { redirect: DEMO_URL + '?plan=dedicated' };
   if (plan !== 'basic' && plan !== 'hosted') return { error: 'Choose a plan.' };
   return { submit: true, code: CODE.test(code || '') ? code : '', hostedLater: plan === 'hosted' && !CODE.test(code || '') };
+}
+
+// Consent fields sent with every backend call, so n8n can store what was agreed and when.
+function consentFields(s, now) {
+  const ok = Boolean(s && s.consent_terms === 'yes');
+  return { consent_terms: ok ? 'true' : '', consent_at: ok ? (s.consent_at || (now || new Date()).toISOString()) : '', terms_version: TERMS_VERSION };
 }
 
 function stepIndex(step) { const i = STEPS.indexOf(step); return i < 0 ? 0 : i; }
@@ -67,7 +76,7 @@ function saveState(storage, s) {
   try { storage && storage.setItem(STORE_KEY, JSON.stringify(out)); } catch (e) { /* private mode: keep going */ }
 }
 
-if (typeof module !== 'undefined') module.exports = { STEPS, STEP_LABELS, PLANS, STORE_KEY, DEMO_URL, codeFromQuery, validateDetails, validatePlan, routePlan, allowedStep, loadState, saveState };
+if (typeof module !== 'undefined') module.exports = { TERMS_VERSION, CONSENT_ERROR, consentFields, STEPS, STEP_LABELS, PLANS, STORE_KEY, DEMO_URL, codeFromQuery, validateDetails, validatePlan, routePlan, allowedStep, loadState, saveState };
 
 if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
   const root = document.getElementById('signup-flow');
@@ -146,6 +155,8 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
     e.preventDefault();
     const section = $('[data-step="details"]');
     read(section);
+    if (state.consent_terms === 'yes' && !state.consent_at) state.consent_at = new Date().toISOString();
+    if (state.consent_terms !== 'yes') delete state.consent_at;
     if (setErrors(section, validateDetails(state))) show('plan');
   });
 
@@ -163,7 +174,7 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
     status(section, 'Creating your venue...');
     const hp = $('[name="website"]', section);
     const res = await api.submitSignup({
-      name: state.name, venue: state.venue, email: state.email, agree: 'yes', code: route.code,
+      name: state.name, venue: state.venue, email: state.email, agree: 'yes', code: route.code, ...consentFields(state),
       tz: state.tz || (window.Intl ? Intl.DateTimeFormat().resolvedOptions().timeZone : ''), website: hp ? hp.value : '',
     });
     button.disabled = false;
@@ -187,7 +198,7 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
   $('[data-resend]').addEventListener('click', async () => {
     const section = $('[data-step="email"]');
     status(section, 'Sending a new email...');
-    const res = await api.submitSignup({ name: state.name, venue: state.venue, email: state.email, agree: 'yes', code: state.code || '', tz: state.tz || '' });
+    const res = await api.submitSignup({ name: state.name, venue: state.venue, email: state.email, agree: 'yes', code: state.code || '', tz: state.tz || '', ...consentFields(state) });
     status(section, res.ok ? 'Sent. Check your inbox and spam folder.' : res.error, !res.ok);
   });
 
