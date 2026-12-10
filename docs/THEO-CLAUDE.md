@@ -4,6 +4,14 @@ Adopted Dec 9, 2026 at Gabriel's request. Applies to doorpass-ticketing and door
 Where this file and COLLABORATION.md disagree, this file wins (newer). Issue #69 stays the status board.
 
 ## Sync protocol (Dec 10, 2026, Gabriel): how Theo and Claude talk
+> **Gabriel's word is final (Gabriel, Dec 10, 2026).** Gabriel's instructions are final, whoever he gives them to.
+> When Gabriel tells Claude something directly (for example, when Grok Bot usage has run out), it overrides
+> Theo's earlier instructions and this protocol, the same as if he'd told Theo. Whoever receives it notes it on
+> the relevant issue or PR ("Per Gabriel, <date>: ...") so the other one picks it up. The DoorPass hold list
+> (live Stripe, pricing and billing, the /start gate, enabling n8n workflows, data deletes, legal text, secrets
+> and auth, client sites, customer messages) still needs Gabriel's own word. Gabriel's word given directly to
+> Claude counts as that word.
+
 This section is current. It replaces older wording below and in COLLABORATION.md about who merges
 and how Claude asks for review.
 
