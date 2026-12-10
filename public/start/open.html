@@ -3,60 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>(Sign-up form, not live yet) Start free | DoorPass Basic for one venue</title>
-<meta name="description" content="Start selling tickets and checking guests in with DoorPass Basic: free for one venue, no card, no monthly fee.">
+<title>Get started | DoorPass</title>
+<meta name="description" content="Create your DoorPass venue in a few minutes: your details, your plan, confirm your email, then set up your venue, first event and payouts.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0A1128">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/styles.css">
 </head>
-<body>
+<body class="signup-page">
 <!--#include virtual="/partials/header.html" -->
-<main class="doc"><div class="wrap">
-<h1>Start free with DoorPass Basic</h1>
-<p>One venue, one event at a time. No card and no monthly fee. Free tickets cost nothing; on paid tickets the guest pays a DoorPass fee of 3% + $0.99, shown in the ticket price, and the rest goes straight to your bank.</p>
-<p id="start-error" class="form-status" data-state="error" role="alert" hidden></p>
-<form id="start-form" class="form" method="post" action="https://n8n-k7si.srv2090917.hstgr.cloud/webhook/doorpass-basic-signup">
-  <div class="field"><label for="s-name">Your name</label><input id="s-name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="100"></div>
-  <div class="field"><label for="s-venue">Venue or organization</label><input id="s-venue" name="venue" type="text" autocomplete="organization" required minlength="2" maxlength="100"></div>
-  <div class="field"><label for="s-email">Email</label><input id="s-email" name="email" type="email" autocomplete="email" required maxlength="200"></div>
-  <div class="field"><label for="s-phone">Phone <span class="opt">(optional)</span></label><input id="s-phone" name="phone" type="tel" autocomplete="tel" maxlength="30"></div>
-  <div class="field"><label for="s-type">Venue type</label>
-    <select id="s-type" name="venue_type" required>
-      <option value="" disabled selected>Choose one</option>
-      <option value="nightclub">Nightclub</option>
-      <option value="bar">Lounge or bar</option>
-      <option value="music venue">Concert or music venue</option>
-      <option value="sports">League or club sports</option>
-      <option value="school">School</option>
-      <option value="church">Church or community group</option>
-      <option value="gym">Gym or studio</option>
-      <option value="promoter">Event promoter</option>
-      <option value="festival">Festival</option>
-      <option value="other">Other</option>
-    </select></div>
-  <div class="field"><label for="s-tz">Time zone</label>
-    <select id="s-tz" name="tz" required>
-      <option value="" disabled selected>Choose one</option>
-      <option value="America/Los_Angeles">Pacific</option>
-      <option value="America/Denver">Mountain</option>
-      <option value="America/Phoenix">Arizona</option>
-      <option value="America/Chicago">Central</option>
-      <option value="America/New_York">Eastern</option>
-      <option value="America/Anchorage">Alaska</option>
-      <option value="Pacific/Honolulu">Hawaii</option>
-    </select></div>
-  <div class="field"><label for="s-code">Trial code (optional)</label>
-    <input id="s-code" name="code" type="text" autocomplete="off" spellcheck="false" maxlength="11" pattern="[Dd][Pp]-[0-9A-Fa-f]{8}" placeholder="DP-XXXXXXXX" aria-describedby="s-code-help">
-    <small id="s-code-help">From DoorPass. Your next event gets every Hosted feature and no DoorPass fee.</small></div>
-  <div class="field field-wide check"><input id="s-agree" name="agree" type="checkbox" value="yes" required><label for="s-agree">I agree to the <a href="/terms.html">terms</a> and <a href="/privacy.html">privacy policy</a>.</label></div>
-  <div class="hp" aria-hidden="true"><label for="s-website">Leave this field empty</label><input id="s-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-  <button class="btn btn-primary" type="submit">Create my free venue</button>
-  <p id="start-status" class="form-status" role="status" aria-live="polite"></p>
-</form>
-<p>Need more than one event at a time or bigger events? <a href="/#pricing">See Hosted and Dedicated</a>.</p>
+<main class="signup"><div class="wrap">
+<div class="signup-head">
+  <p class="eyebrow">Get started</p>
+  <h1>Create your DoorPass venue</h1>
+  <p id="signup-progress-label" class="signup-progress-label" aria-live="polite">Step 1 of 6: Details</p>
+  <progress id="signup-progress" class="signup-progress" value="1" max="6" aria-labelledby="signup-progress-label"></progress>
+</div>
+
+<p id="signup-nojs" class="signup-card">Sign-up needs JavaScript. <a href="/demo/">Book a demo</a> and we will set you up, or email <a href="mailto:gabriel@getrevenuecopilot.com">gabriel@getrevenuecopilot.com</a>.</p>
+
+<div id="signup-flow" hidden>
+
+<section data-step="details" class="signup-card" aria-labelledby="h-details">
+  <h2 id="h-details" tabindex="-1">Tell us who you are</h2>
+  <p class="signup-sub">Three quick questions. No card needed.</p>
+  <form novalidate>
+    <div class="field"><label for="su-name">Your name</label><input id="su-name" data-field="name" type="text" autocomplete="name" required minlength="2" maxlength="100" aria-describedby="err-name"><p class="field-error" id="err-name" data-error="name" hidden></p></div>
+    <div class="field"><label for="su-email">Work email</label><input id="su-email" data-field="email" type="email" inputmode="email" autocomplete="email" required maxlength="200" aria-describedby="err-email"><p class="field-error" id="err-email" data-error="email" hidden></p></div>
+    <div class="field"><label for="su-venue">Venue or organization</label><input id="su-venue" data-field="venue" type="text" autocomplete="organization" required minlength="2" maxlength="100" aria-describedby="err-venue"><p class="field-error" id="err-venue" data-error="venue" hidden></p></div>
+    <div class="signup-actions"><button class="btn btn-primary" type="submit">Continue</button></div>
+  </form>
+</section>
+
+<section data-step="plan" class="signup-card" aria-labelledby="h-plan" hidden>
+  <h2 id="h-plan" tabindex="-1">Choose your plan</h2>
+  <p class="signup-sub">You can change plans later. Nothing is charged today.</p>
+  <p id="code-note" class="code-note" hidden>Trial code <strong id="code-value"></strong> applied: your next event runs with Hosted features and no DoorPass fee.</p>
+  <form novalidate>
+    <fieldset class="plan-pick" aria-describedby="err-plan">
+      <legend class="sr">Plan</legend>
+      <label class="pick"><input type="radio" name="plan" value="basic" data-field="plan"><span class="pick-body"><span class="pick-name">Basic</span><span class="pick-price">3% + $0.99 per paid ticket</span><span class="pick-for">No monthly fee. One venue, one event at a time.</span></span></label>
+      <label class="pick pick-pop"><input type="radio" name="plan" value="hosted" data-field="plan"><span class="pick-body"><span class="pick-name">Hosted <span class="pick-badge">Most popular</span></span><span class="pick-price">$99 a month, flat</span><span class="pick-for">No per-ticket fees. Up to 500 capacity and 10 events a month.</span></span></label>
+      <label class="pick"><input type="radio" name="plan" value="dedicated" data-field="plan"><span class="pick-body"><span class="pick-name">Dedicated</span><span class="pick-price">$499 a month + $1,500 setup</span><span class="pick-for">Over 500 capacity. We set it up with you on a call.</span></span></label>
+    </fieldset>
+    <p class="field-error" id="err-plan" data-error="plan" hidden></p>
+    <p id="hosted-later" class="signup-sub" hidden>You start free today. Hosted billing is the last step of setup, after your venue is ready.</p>
+    <div class="field check"><input id="su-agree" data-field="agree" type="checkbox" value="yes" aria-describedby="err-agree"><label for="su-agree">I agree to the <a href="/terms.html">terms</a> and <a href="/privacy.html">privacy policy</a>.</label></div>
+    <p class="field-error" id="err-agree" data-error="agree" hidden></p>
+    <div class="hp" aria-hidden="true"><label for="su-website">Leave this field empty</label><input id="su-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+    <p class="form-status" data-status role="status" aria-live="polite"></p>
+    <div class="signup-actions"><button class="btn btn-ghost" type="button" data-back="details">Back</button><button class="btn btn-primary" type="submit">Continue</button></div>
+  </form>
+</section>
+
+<section data-step="email" class="signup-card" aria-labelledby="h-email" hidden>
+  <h2 id="h-email" tabindex="-1">Check your email</h2>
+  <p class="signup-sub">We sent a confirmation to <strong data-email></strong>. Open it and tap the button to set up your venue. The link works once, so open it soon.</p>
+  <form novalidate>
+    <div class="field"><label for="su-confirm">Or enter the 6-digit code</label><input id="su-confirm" data-field="confirm" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" aria-describedby="err-confirm"><p class="field-error" id="err-confirm" data-error="confirm" hidden></p></div>
+    <p class="form-status" data-status role="status" aria-live="polite"></p>
+    <div class="signup-actions"><button class="btn btn-ghost" type="button" data-back="plan">Back</button><button class="btn btn-primary" type="submit">Confirm</button></div>
+  </form>
+  <p class="signup-sub">No email after a few minutes? Check spam, or <button class="linklike" type="button" data-resend>send it again</button>.</p>
+</section>
+
+<section data-step="venue" class="signup-card" aria-labelledby="h-venue" hidden>
+  <h2 id="h-venue" tabindex="-1">Your venue</h2>
+  <p class="signup-sub">This sets up your door, tickets and time zone.</p>
+  <form novalidate>
+    <div class="field"><label for="su-type">Venue type</label>
+      <select id="su-type" data-field="venue_type">
+        <option value="nightclub">Nightclub</option><option value="bar">Lounge or bar</option><option value="music venue">Concert or music venue</option><option value="sports">League or club sports</option><option value="school">School</option><option value="church">Church or community group</option><option value="gym">Gym or studio</option><option value="promoter">Event promoter</option><option value="festival">Festival</option><option value="other" selected>Other</option>
+      </select></div>
+    <div class="field"><label for="su-capacity">Capacity</label>
+      <select id="su-capacity" data-field="capacity"><option value="500-and-under">500 and under</option><option value="over-500">Over 500</option></select></div>
+    <div class="field"><label for="su-tz">Time zone</label>
+      <select id="su-tz" data-field="tz"><option value="America/Los_Angeles">Pacific</option><option value="America/Denver">Mountain</option><option value="America/Phoenix">Arizona</option><option value="America/Chicago">Central</option><option value="America/New_York">Eastern</option><option value="America/Anchorage">Alaska</option><option value="Pacific/Honolulu">Hawaii</option></select></div>
+    <div class="signup-actions"><button class="btn btn-ghost" type="button" data-back="email">Back</button><button class="btn btn-primary" type="submit">Continue</button></div>
+  </form>
+</section>
+
+<section data-step="event" class="signup-card" aria-labelledby="h-event" hidden>
+  <h2 id="h-event" tabindex="-1">Your first event</h2>
+  <p class="signup-sub">Optional. You can add or change it any time.</p>
+  <form novalidate>
+    <div class="field"><label for="su-ename">Event name</label><input id="su-ename" data-field="event_name" type="text" maxlength="100" placeholder="Friday Night Live"></div>
+    <div class="field"><label for="su-edate">Date</label><input id="su-edate" data-field="event_date" type="date"></div>
+    <div class="signup-actions"><button class="btn btn-ghost" type="button" data-back="venue">Back</button><button class="btn btn-primary" type="submit">Continue</button></div>
+  </form>
+</section>
+
+<section data-step="payouts" class="signup-card" aria-labelledby="h-payouts" hidden>
+  <h2 id="h-payouts" tabindex="-1">Get paid</h2>
+  <p class="signup-sub">Ticket money goes straight to your bank through Stripe. DoorPass never holds it. Setup takes about 5 minutes and you can do it later.</p>
+  <ul class="checks">
+    <li>Payouts to your own bank account</li>
+    <li>Refunds and reports in your venue, any time</li>
+    <li>Standard Stripe card processing fees apply</li>
+  </ul>
+  <form novalidate>
+    <p><button class="btn btn-ghost btn-block" type="button" data-payouts>Set up payouts with Stripe</button></p>
+    <p class="form-status" data-status role="status" aria-live="polite"></p>
+    <div class="signup-actions"><button class="btn btn-ghost" type="button" data-back="event">Back</button><button class="btn btn-primary" type="submit">Finish setup</button></div>
+  </form>
+</section>
+
+<section data-step="done" class="signup-card" aria-labelledby="h-done" hidden>
+  <h2 id="h-done" tabindex="-1">You're all set</h2>
+  <p class="signup-sub">Your sign-in link is on its way to <strong data-email></strong>. Open it on the phone or laptop you'll use at the door.</p>
+  <div class="signup-actions"><a class="btn btn-primary" href="https://demo.doorpass.vip">Try the live demo</a></div>
+</section>
+
+</div>
+<p class="signup-help">Questions? <a href="/demo/">Book a demo</a> or call <a href="tel:+17753130714">775-313-0714</a>.</p>
 </div></main>
 <!--#include virtual="/partials/footer.html" -->
-<script src="/js/start.js" defer></script>
+<script src="/js/signup-adapter.js" defer></script>
+<script src="/js/signup.js" defer></script>
 </body>
 </html>

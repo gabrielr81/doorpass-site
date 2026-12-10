@@ -1,4 +1,4 @@
-// DoorPass site: sign-up form. Hosted (JavaScript on): n8n creates a Stripe Checkout and the browser goes there,
+// DoorPass site: request form (now on /demo/, data-mode="demo": always a plain request). Hosted (JavaScript on): n8n creates a Stripe Checkout and the browser goes there,
 // then to /welcome.html. Dedicated, or JavaScript off: plain POST to n8n, then /thanks.html?plan=.
 const FIELDS = ['name', 'venue', 'email', 'phone', 'venue_type', 'capacity', 'plan'];
 const MAX = 200;
@@ -8,6 +8,7 @@ const COPY = {
   hosted: { button: 'Get your account', done: "You're in. Check your email for your sign-in link." },
   dedicated: { button: 'Request Dedicated', done: "Thanks. We'll call you within the next business day." },
 };
+const DEMO_DONE = "Thanks. We'll call you within the next business day to set up your demo.";
 const FAIL = 'We could not send that. Your answers are still here. Email gabriel@getrevenuecopilot.com or call 775-313-0714 and we will set you up.';
 
 function clean(value) {
@@ -85,22 +86,25 @@ if (typeof document !== 'undefined') {
   const status = document.getElementById('form-status');
   if (form && status) {
     const capacity = form.querySelector('[name="capacity"]');
+    // /demo/ (Book a demo): always a request to n8n, never a checkout. ?plan=dedicated preselects over 500.
+    const demo = form.dataset.mode === 'demo';
+    if (demo && capacity && new URLSearchParams(location.search).get('plan') === 'dedicated') capacity.value = 'over-500';
     // Pricing and hero buttons pick the plan before scrolling to the form.
     document.querySelectorAll('[data-plan]').forEach((a) => a.addEventListener('click', () => {
       const plan = a.dataset.plan;
       applyPlan(form, plan);
       if (capacity) capacity.value = plan === 'dedicated' ? 'over-500' : capacity.value === 'over-500' ? '' : capacity.value;
     }));
-    if (capacity) capacity.addEventListener('change', () => applyPlan(form, planFor(capacity.value)));
+    if (capacity && !demo) capacity.addEventListener('change', () => applyPlan(form, planFor(capacity.value)));
     form.addEventListener('submit', async (event) => {
       if (!form.checkValidity()) return; // the browser shows its own messages
       event.preventDefault();
-      const plan = form.dataset.plan || 'hosted';
+      const plan = demo ? planFor(capacity ? capacity.value : '') : (form.dataset.plan || 'hosted');
       const button = form.querySelector('button[type="submit"]');
       button.disabled = true;
       status.removeAttribute('data-state');
       status.textContent = 'Sending...';
-      if (plan === 'hosted') {
+      if (plan === 'hosted' && !demo) {
         const go = await startCheckout(new FormData(form));
         if (go.ok) {
           status.textContent = GOING;
@@ -115,8 +119,8 @@ if (typeof document !== 'undefined') {
       const result = await submitRequest(new FormData(form), undefined, form.action);
       if (result.ok) {
         form.reset();
-        applyPlan(form, 'hosted');
-        status.textContent = COPY[plan].done;
+        if (!demo) applyPlan(form, 'hosted');
+        status.textContent = demo ? DEMO_DONE : COPY[plan].done;
       } else {
         status.dataset.state = 'error';
         status.textContent = FAIL;
