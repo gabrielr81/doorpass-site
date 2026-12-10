@@ -456,3 +456,5 @@ p.crumbs a, p.crumbs a:hover, p.crumbs a:focus-visible { text-decoration: none; 
 .sound-toggle[aria-pressed="true"] { border-color: var(--orange); }
 .sound-toggle[aria-pressed="true"] .wave { opacity: 1; }
 .sound-toggle[hidden] { display: none; }
+.field.check { display: flex; align-items: flex-start; gap: .6rem; }
+.field.check input { width: 1.2rem; height: 1.2rem; flex: none; margin-top: .2rem; padding: 0; accent-color: var(--orange); }
