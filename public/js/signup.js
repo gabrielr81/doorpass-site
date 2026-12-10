@@ -118,7 +118,18 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
     const later = $('#hosted-later'); if (later) later.hidden = state.plan !== 'hosted' || Boolean(state.code);
   }
 
+  // Umami: signup-step-<n> each time the visitor moves forward to a new step, signup-complete on the last screen.
+  let furthest = stepIndex(state.step);
+  function trackStep(step) {
+    const a = window.DoorPassAnalytics;
+    const i = stepIndex(step);
+    if (!a || i <= furthest) return;
+    furthest = i;
+    a.track(step === 'done' ? 'signup-complete' : `signup-step-${i + 1}`, state.plan);
+  }
+
   function show(step, focus) {
+    trackStep(step);
     state.step = step;
     saveState(store, state);
     for (const s of $$('[data-step]')) s.hidden = s.dataset.step !== step;
@@ -168,7 +179,7 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
     read(section);
     if (!setErrors(section, validatePlan(state))) return;
     const route = routePlan(state.plan, state.code);
-    if (route.redirect) { saveState(store, state); location.assign(route.redirect); return; }
+    if (route.redirect) { if (window.DoorPassAnalytics) window.DoorPassAnalytics.track('signup-step-2', 'dedicated'); saveState(store, state); location.assign(route.redirect); return; }
     const button = $('button[type="submit"]', section);
     button.disabled = true;
     status(section, 'Creating your venue...');
