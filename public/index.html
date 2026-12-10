@@ -159,7 +159,7 @@
      "name": "What happens after we sign up?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Hosted venues sign up online and start setting up right away. For Dedicated, we call you within the next business day to plan your server and launch together."
+      "text": "Basic and Hosted venues sign up online in a few minutes: your details, your plan, confirm your email, then set up your venue. For Dedicated, we call you within the next business day to plan your server and launch together."
      }
     }
    ]
@@ -182,7 +182,7 @@
       <h1>Own your door.</h1>
       <p class="lead">Sell tickets, scan guests in with the phones you already have, and decide exactly who gets in. Simple plans, your own Stripe, your own data.</p>
       <div class="actions">
-        <a class="btn btn-primary" href="#signup" data-plan="hosted">Get started</a>
+        <a class="btn btn-primary" href="/start/">Get started</a>
         <a class="btn btn-ghost" href="https://demo.doorpass.vip">See the live demo</a>
       </div>
       <p class="fine">Basic is 3% + $0.99 per paid ticket. Hosted is a flat $99 a month with no per-ticket fees. Works offline at the door.</p>
@@ -311,7 +311,7 @@
           <li>Free tickets cost nothing</li>
           <li>Payouts go straight to your bank</li>
         </ul>
-        <a class="btn btn-ghost" href="#signup">Book a demo</a>
+        <a class="btn btn-ghost" href="/start/?plan=basic">Get started</a>
       </article>
       <article class="plan plan-pop reveal">
         <p class="plan-badge">Most popular</p>
@@ -325,7 +325,7 @@
           <li>Unlimited staff and door scanners</li>
           <li>Your own Stripe and Twenty CRM, free</li>
         </ul>
-        <a class="btn btn-primary" href="#signup">Book a demo</a>
+        <a class="btn btn-primary" href="/start/?plan=hosted">Get started</a>
       </article>
       <article class="plan reveal">
         <h3>Dedicated</h3>
@@ -338,11 +338,11 @@
           <li>Twenty CRM set up for you, $199 one-time</li>
           <li>We call you within the next business day to plan your launch</li>
         </ul>
-        <a class="btn btn-ghost" href="#signup" data-plan="dedicated">Book a demo</a>
+        <a class="btn btn-ghost" href="/demo/?plan=dedicated">Book a demo</a>
       </article>
     </div>
     <p class="plan-example"><strong>Example:</strong> 200 tickets at $25 is $5,000 in sales. On Basic the DoorPass fee is $348 (3% is $150, plus 200 &times; $0.99 is $198). On Hosted it is $99. Hosted costs less once you sell about 57 tickets a month at $25.</p>
-    <p class="plan-trial">Switching platforms? Ask about running your next event on Hosted with no DoorPass fee. <a href="#signup">Book a demo</a></p>
+    <p class="plan-trial">Switching platforms? Ask about running your next event on Hosted with no DoorPass fee. <a href="/demo/">Book a demo</a></p>
     <p class="fine">Prices in US dollars. Standard Stripe card processing fees apply on every plan.</p>
   </div>
 </section>
@@ -358,45 +358,19 @@
     <details><summary>Who owns our guest data?</summary><p>You do. Each venue has its own isolated copy. We don't sell or share it, you can export it any time, and we delete it when you leave.</p></details>
     <details><summary>Can we use our own CRM?</summary><p>Yes. DoorPass works fine without one. Hosted venues can connect their own Twenty CRM for free with an API key from Settings. Dedicated venues can have us set it up for a one-time $199.</p></details>
     <details><summary>What are the Hosted plan limits?</summary><p>Hosted is for venues up to 500 capacity running up to 10 events a month. Bigger venues, or venues running more events or several at once, move to Dedicated with no limits.</p></details>
-    <details><summary>What happens after we sign up?</summary><p>Hosted venues sign up online and start setting up right away. For Dedicated, we call you within the next business day to plan your server and launch together.</p></details>
+    <details><summary>What happens after we sign up?</summary><p>Basic and Hosted venues sign up online in a few minutes: your details, your plan, confirm your email, then set up your venue. For Dedicated, we call you within the next business day to plan your server and launch together.</p></details>
   </div>
 </section>
 
 <section id="signup" class="section section-navy">
-  <div class="wrap request">
-    <div>
-      <h2>Get started</h2>
-      <p class="big">Tell us about your venue. Hosted venues get their sign-in link by email. Dedicated venues get a call within the next business day.</p>
-      <p class="contact">Prefer to talk? Email <a href="mailto:gabriel@getrevenuecopilot.com">gabriel@getrevenuecopilot.com</a> or call <a href="tel:+17753130714">775-313-0714</a>.</p>
+  <div class="wrap signup-cta">
+    <h2>Get started</h2>
+    <p class="big">Ready to own your door? Create your venue in a few minutes, or see it on a short call first.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/start/">Get started</a>
+      <a class="btn btn-ghost" href="/demo/">Book a demo</a>
     </div>
-    <form id="request-form" class="form" method="post" action="https://n8n-k7si.srv2090917.hstgr.cloud/webhook/doorpass-request">
-      <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocomplete="name" required maxlength="200"></div>
-      <div class="field"><label for="f-venue">Venue name</label><input id="f-venue" name="venue" type="text" autocomplete="organization" required maxlength="200"></div>
-      <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required maxlength="200"></div>
-      <div class="field"><label for="f-phone">Phone <span class="opt">(needed for Dedicated)</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="200"></div>
-      <div class="field"><label for="f-type">Venue type</label>
-        <select id="f-type" name="venue_type" required>
-          <option value="" disabled selected>Choose one</option>
-          <option>Nightclub</option>
-          <option>Concert venue</option>
-          <option>Lounge or bar</option>
-          <option>Comedy club</option>
-          <option>Festival</option>
-          <option>School or league sports</option>
-          <option>Other</option>
-        </select></div>
-      <div class="field"><label for="f-capacity">Venue capacity</label>
-        <select id="f-capacity" name="capacity" required>
-          <option value="" disabled selected>Choose one</option>
-          <option value="500-and-under">500 and under (Hosted, $99/month)</option>
-          <option value="over-500">Over 500 (Dedicated)</option>
-        </select></div>
-      <div class="hp" aria-hidden="true"><label for="f-website">Leave this field empty</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-      <input type="hidden" name="plan" value="hosted">
-      <input type="hidden" name="_redirect" value="https://doorpass.vip/thanks.html">
-      <button class="btn btn-primary" type="submit">Get your account</button>
-      <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
-    </form>
+    <p class="contact">Prefer to talk? Email <a href="mailto:gabriel@getrevenuecopilot.com">gabriel@getrevenuecopilot.com</a> or call <a href="tel:+17753130714">775-313-0714</a>.</p>
   </div>
 </section>
 
@@ -405,7 +379,6 @@
 <!--#include virtual="/partials/footer.html" -->
 
 <script src="/js/reveal.js" defer></script>
-<script src="/js/main.js" defer></script>
 <script src="/js/hero-sound.js" defer></script>
 <script src="/js/hero-venues.js" defer></script>
 </body>

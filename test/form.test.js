@@ -3,7 +3,7 @@ const assert = require('node:assert');
 const { readSite } = require('./helpers');
 const { submitRequest, MAX, planFor, applyPlan, FIELDS } = require('../public/js/main.js');
 
-const html = readSite('index.html');
+const html = readSite('demo/index.html');  // the request form moved to /demo/ (Book a demo)
 const good = (over = {}) => {
   const fd = new FormData();
   const base = { name: 'Ana', venue: 'Club', email: 'a@b.co', phone: '555', venue_type: 'Nightclub', capacity: '500-and-under', plan: 'hosted', website: '' };

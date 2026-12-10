@@ -11,10 +11,10 @@ Marketing site for `doorpass.vip`. Static HTML, CSS and a little JavaScript, ser
 - The logo QR opens `doorpass.vip/go`; nginx redirects `/go` (any letter case, including `/GO`) to the home page.
 - Prices on the page are the real launch prices: Basic 3% + $0.99 per paid ticket, Trial (one event, no DoorPass fee, by code), Hosted $99/month, Dedicated $499/month + $1,500 setup. "No per-ticket fees" is only ever said about Hosted and Dedicated.
 
-## Opening /start (self-serve Basic sign-up)
+## Opening /start (self-serve sign-up)
 
-`/start/` is a "sign-up opens soon" page. The real form is `public/start/open.html`, and nginx redirects it to `/start/` while it is parked. To open sign-up, once the end-to-end test passes and Gabriel says yes:
+`/start/` is a "sign-up opens soon" page by default. The new multi-step sign-up lives in `public/start/open.html` (+ `public/js/signup.js`, backend calls only in `public/js/signup-adapter.js`) and is parked behind the **SIGN-UP GATE** in `nginx.conf`.
 
-1. `git mv public/start/index.html public/start/soon.html && git mv public/start/open.html public/start/index.html`
-2. Delete the `location = /start/open.html` line in `nginx.conf`.
-3. Update `test/start.test.js` (it reads the form from `start/open.html`) and open a PR. Gabriel merges.
+To open it, once the end-to-end test passes, the n8n sign-up workflows are on, and Gabriel says yes: in `nginx.conf`, comment out `location = /start/open.html { return 302 /start/; }` and uncomment the `location = /start/ { ... try_files /start/open.html =404; }` line under it. Flip `GATE_OPEN` to `true` in `test/signup.test.js` in the same PR. IT runs `nginx -t` and restarts the site.
+
+Local preview of the flow: `npm run dev`, then open <http://127.0.0.1:8080/start/open.html> (the dev server has no gate).
