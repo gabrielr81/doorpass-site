@@ -48,3 +48,17 @@ test('check-email page exists and is not indexed', () => {
   assert.match(page, /<h1>Check your email<\/h1>/);
   assert.match(page, /noindex/);
 });
+
+test('trial code (#285): optional field, filled from ?code= only when well formed, and sent to n8n', async () => {
+  const { codeFromQuery, START_FIELDS } = require('../public/js/start.js');
+  const field = html.match(/<input id="s-code"[^>]*>/)[0];
+  assert.match(field, /name="code"/);
+  assert.doesNotMatch(field, /required/, 'a code is optional');
+  assert.ok(START_FIELDS.includes('code'));
+  assert.strictEqual(codeFromQuery('?code=dp-0a1b2c3d'), 'DP-0A1B2C3D');
+  assert.strictEqual(codeFromQuery('?code=DP-<script>'), '');
+  assert.strictEqual(codeFromQuery(''), '');
+  let body = '';
+  await startBasic(fd({ code: 'DP-0A1B2C3D' }), async (url, opts) => { body = opts.body; return { ok: true, json: async () => ({ ok: true }) }; });
+  assert.match(body, /code=DP-0A1B2C3D/);
+});

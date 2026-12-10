@@ -1,7 +1,13 @@
 // DoorPass site: free Basic sign-up (/start). With JavaScript: posts to n8n asking for JSON and shows its message inline.
 // Without JavaScript: a plain POST; n8n redirects to /start/check-email.html, or back here with ?error=.
 const START_ENDPOINT = 'https://n8n-k7si.srv2090917.hstgr.cloud/webhook/doorpass-basic-signup';
-const START_FIELDS = ['name', 'venue', 'email', 'phone', 'venue_type', 'tz', 'agree', 'website'];
+const START_FIELDS = ['name', 'venue', 'email', 'phone', 'venue_type', 'tz', 'agree', 'website', 'code'];
+// A one-event trial code from DoorPass (#285): doorpass.vip/start/?code=DP-XXXXXXXX fills the code field.
+const START_CODE = /^DP-[0-9A-F]{8}$/;
+function codeFromQuery(search) {
+  const c = String(new URLSearchParams(search || '').get('code') || '').trim().toUpperCase();
+  return START_CODE.test(c) ? c : '';
+}
 const START_FAIL = 'We could not send that. Your answers are still here. Try again, or email gabriel@getrevenuecopilot.com.';
 
 // Returns {ok: true} or {ok: false, error}. Never throws. A filled honeypot is sent too: n8n answers it like a real sign-up.
@@ -24,7 +30,7 @@ async function startBasic(data, fetchImpl, endpoint) {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { startBasic, START_ENDPOINT, START_FIELDS, START_FAIL };
+if (typeof module !== 'undefined') module.exports = { codeFromQuery, startBasic, START_ENDPOINT, START_FIELDS, START_FAIL };
 
 if (typeof document !== 'undefined') {
   const form = document.getElementById('start-form');
@@ -32,6 +38,9 @@ if (typeof document !== 'undefined') {
   const banner = document.getElementById('start-error');
   const back = new URLSearchParams(location.search).get('error');
   if (banner && back) { banner.textContent = back.slice(0, 200); banner.hidden = false; }
+  const codeField = document.getElementById('s-code');
+  const code = codeFromQuery(location.search);
+  if (codeField && code) codeField.value = code;
   if (form && status) {
     form.addEventListener('submit', async (event) => {
       if (!form.checkValidity()) return; // the browser shows its own messages
