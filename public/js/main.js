@@ -65,6 +65,27 @@ function buildBody(data, where) {
   return body;
 }
 
+// After a demo request on a phone: swap the form for a clear "done" card (Dec 10, 2026, ads), so nobody
+// sends it twice or thinks a blank form means it failed. sent: { name, email } typed before the reset.
+function demoDoneText(sent) {
+  const first = clean(sent && sent.name).split(/\s+/)[0];
+  const email = clean(sent && sent.email);
+  return { title: first ? `Thanks, ${first}. You're on the list.` : "Thanks. You're on the list.", email: email ? ` at ${email}` : '' };
+}
+function showDemoDone(form, sent) {
+  const done = document.getElementById('demo-done');
+  if (!done) return;
+  const t = demoDoneText(sent);
+  const title = done.querySelector('[data-done-title]');
+  const email = done.querySelector('[data-done-email]');
+  if (title) title.textContent = t.title;
+  if (email) email.textContent = t.email;
+  form.hidden = true;
+  done.hidden = false;
+  done.scrollIntoView({ block: 'start' });
+  done.focus({ preventScroll: true });
+}
+
 // Dedicated (and the no-JavaScript fallback). Returns {ok: boolean}. Never throws.
 async function submitRequest(data, fetchImpl, endpoint) {
   try {
@@ -102,7 +123,7 @@ async function startCheckout(data, fetchImpl, endpoint) {
   }
 }
 
-if (typeof module !== 'undefined') module.exports = { sourceFor, UTM_FIELDS, CONSENT_FIELDS, TERMS_VERSION, CONSENT_ERROR, submitRequest, startCheckout, buildBody, HOSTED_ENDPOINT, clean, planFor, applyPlan, FIELDS, MAX, COPY };
+if (typeof module !== 'undefined') module.exports = { demoDoneText, sourceFor, UTM_FIELDS, CONSENT_FIELDS, TERMS_VERSION, CONSENT_ERROR, submitRequest, startCheckout, buildBody, HOSTED_ENDPOINT, clean, planFor, applyPlan, FIELDS, MAX, COPY };
 
 if (typeof document !== 'undefined') {
   const form = document.getElementById('request-form');
@@ -162,12 +183,14 @@ if (typeof document !== 'undefined') {
         button.disabled = false;
         return;
       }
+      const sent = { name: clean(form.elements.name && form.elements.name.value), email: clean(form.elements.email && form.elements.email.value) };
       const result = await submitRequest(new FormData(form), undefined, form.action);
       if (result.ok) {
         form.reset();
         if (!demo) applyPlan(form, 'hosted');
         if (demo && window.DoorPassAnalytics) window.DoorPassAnalytics.track('demo-submitted', plan);
         status.textContent = demo ? DEMO_DONE : COPY[plan].done;
+        if (demo) showDemoDone(form, sent);
       } else {
         status.dataset.state = 'error';
         status.textContent = FAIL;

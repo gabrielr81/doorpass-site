@@ -513,6 +513,10 @@ p.crumbs a, p.crumbs a:hover, p.crumbs a:focus-visible { text-decoration: none; 
 .pick-for { color: var(--muted-on-navy); font-size: 1rem; }
 .code-note { padding: .75rem 1rem; border-left: 4px solid var(--orange); background: var(--surface); border-radius: var(--r-sm); color: var(--muted-on-navy); }
 .linklike { background: none; border: 0; padding: 0; font: inherit; color: var(--white); text-decoration: underline; cursor: pointer; min-height: 44px; }
+.demo-page [hidden] { display: none !important; }
+.demo-done { scroll-margin-top: 6rem; }
+.demo-done h2:focus, .demo-done:focus { outline: none; }
+.doc .actions { margin-block: 1.25rem; }
 .signup-help { margin-top: 1.5rem; color: var(--muted-on-navy); text-align: center; }
 /* Terms/Privacy consent checkbox (Dec 9, 2026): 44px tap target on the box and the label, 16px text. */
 .field.check.consent { align-items: center; gap: 0; margin-top: 1rem; }
