@@ -49,6 +49,10 @@
       <div class="hp" aria-hidden="true"><label for="f-website">Leave this field empty</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
       <input type="hidden" name="plan" value="hosted">
       <input type="hidden" name="_redirect" value="https://doorpass.vip/thanks.html">
+      <div class="field check consent"><input id="f-consent" type="checkbox" name="consent_terms" value="true" required aria-describedby="f-consent-err"><label for="f-consent">I agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</label></div>
+    <p class="field-error" id="f-consent-err" data-error="consent_terms" hidden></p>
+      <input type="hidden" name="consent_at" value="">
+      <input type="hidden" name="terms_version" value="2026-12-09">
       <button class="btn btn-primary" type="submit">Request a demo</button>
       <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
     </form>

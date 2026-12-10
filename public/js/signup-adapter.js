@@ -8,6 +8,9 @@
 // and the UI explains the next step instead. Each GAP is listed in the PR body for doorpass-ticketing / n8n.
 const SIGNUP_ENDPOINT = 'https://n8n-k7si.srv2090917.hstgr.cloud/webhook/doorpass-basic-signup';
 const SIGNUP_FIELDS = ['name', 'venue', 'email', 'phone', 'venue_type', 'tz', 'agree', 'website', 'code'];
+// Consent (Dec 9, 2026): extra fields. n8n ignores fields it doesn't read; doorpass-ticketing #292 asks the backend to store them.
+const CONSENT_FIELDS = ['consent_terms', 'consent_at', 'terms_version'];
+const ADAPTER_TERMS_VERSION = '2026-12-09';
 const TZS = ['America/Los_Angeles', 'America/Denver', 'America/Phoenix', 'America/Chicago', 'America/New_York', 'America/Anchorage', 'Pacific/Honolulu'];
 const VENUE_TYPES = ['nightclub', 'bar', 'music venue', 'sports', 'school', 'church', 'gym', 'club', 'promoter', 'festival', 'other'];
 const SIGNUP_FAIL = 'We could not send that. Your answers are still here. Try again, or email gabriel@getrevenuecopilot.com.';
@@ -28,6 +31,9 @@ function signupBody(data) {
   if (!TZS.includes(d.tz)) d.tz = 'America/Los_Angeles';
   if (!VENUE_TYPES.includes(d.venue_type)) d.venue_type = 'other';
   for (const f of SIGNUP_FIELDS) body.set(f, String(d[f] == null ? '' : d[f]).trim().slice(0, 200));
+  if (!d.terms_version) d.terms_version = ADAPTER_TERMS_VERSION;
+  if (d.consent_terms === 'yes') d.consent_terms = 'true';  // flow state uses 'yes'
+  for (const f of CONSENT_FIELDS) body.set(f, String(d[f] == null ? '' : d[f]).trim().slice(0, 200));
   return body;
 }
 
@@ -66,5 +72,5 @@ async function payoutsLink() { return UNSUPPORTED; }
 async function hostedUpgrade() { return UNSUPPORTED; }
 
 const adapter = { submitSignup, confirmCode, resumeSetup, saveSetup, payoutsLink, hostedUpgrade };
-if (typeof module !== 'undefined') module.exports = { adapter, signupBody, detectTz, SIGNUP_ENDPOINT, SIGNUP_FIELDS, SIGNUP_FAIL, TZS, VENUE_TYPES };
+if (typeof module !== 'undefined') module.exports = { CONSENT_FIELDS, ADAPTER_TERMS_VERSION, adapter, signupBody, detectTz, SIGNUP_ENDPOINT, SIGNUP_FIELDS, SIGNUP_FAIL, TZS, VENUE_TYPES };
 if (typeof window !== 'undefined') window.DoorPassSignupAdapter = adapter;

@@ -14,22 +14,24 @@ const soon = readSite('start/index.html');
 const nginx = fs.readFileSync(path.join(root, 'nginx.conf'), 'utf8');
 const fakeStore = (init) => { const m = new Map(init ? [[S.STORE_KEY, JSON.stringify(init)]] : []); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v), raw: m }; };
 const good = { name: 'Ana Ruiz', email: 'ana@club.co', venue: 'Club Uno' };
+const consented = { ...good, consent_terms: 'yes', consent_at: '2026-12-10T06:00:00.000Z' };
 
-test('step 1 asks only name, email and venue, and validates like n8n', () => {
+test('step 1 asks name, email and venue plus the Terms/Privacy checkbox, and validates like n8n', () => {
   const step1 = flow.slice(flow.indexOf('data-step="details"'), flow.indexOf('data-step="plan"'));
-  assert.deepStrictEqual([...step1.matchAll(/data-field="([^"]+)"/g)].map((m) => m[1]), ['name', 'email', 'venue']);
-  assert.deepStrictEqual(S.validateDetails(good), {});
-  assert.deepStrictEqual(Object.keys(S.validateDetails({ name: 'A', email: 'nope', venue: '' })), ['name', 'email', 'venue']);
+  assert.deepStrictEqual([...step1.matchAll(/data-field="([^"]+)"/g)].map((m) => m[1]), ['name', 'email', 'venue', 'consent_terms']);
+  assert.deepStrictEqual(S.validateDetails(consented), {});
+  assert.ok(S.validateDetails(good).consent_terms, 'blocked without consent');
+  assert.deepStrictEqual(Object.keys(S.validateDetails({ name: 'A', email: 'nope', venue: '' })), ['name', 'email', 'venue', 'consent_terms']);
   assert.ok(S.validateDetails({ ...good, email: 'a@b' }).email, 'needs a real domain');
 });
 
-test('step 2 plan cards: Basic, Hosted (most popular), Dedicated; terms needed unless Dedicated', () => {
+test('step 2 plan cards: Basic, Hosted (most popular), Dedicated; consent is asked on step 1, not here', () => {
   const plans = [...flow.matchAll(/name="plan" value="([^"]+)"/g)].map((m) => m[1]);
   assert.deepStrictEqual(plans, ['basic', 'hosted', 'dedicated']);
   assert.match(flow, /pick-pop[\s\S]{0,200}Hosted[\s\S]{0,120}Most popular/);
   assert.ok(S.validatePlan({}).plan);
-  assert.ok(S.validatePlan({ plan: 'basic' }).agree);
-  assert.deepStrictEqual(S.validatePlan({ plan: 'hosted', agree: 'yes' }), {});
+  assert.deepStrictEqual(S.validatePlan({ plan: 'basic' }), {});
+  assert.deepStrictEqual(S.validatePlan({ plan: 'hosted' }), {});
   assert.deepStrictEqual(S.validatePlan({ plan: 'dedicated' }), {});
 });
 
@@ -53,10 +55,10 @@ test('trial code: ?code= only when well formed, shown as a note, sent to n8n', (
 
 test('state lives in sessionStorage and a saved step cannot skip ahead', () => {
   const st = fakeStore();
-  S.saveState(st, { ...good, plan: 'hosted', step: 'event', submitted: true, password: 'x' });
+  S.saveState(st, { ...consented, plan: 'hosted', step: 'event', submitted: true, password: 'x' });
   assert.ok(!st.raw.get(S.STORE_KEY).includes('password'), 'only known keys are kept');
   assert.strictEqual(S.loadState(st, '').step, 'event');
-  assert.strictEqual(S.loadState(fakeStore({ ...good, step: 'payouts' }), '').step, 'plan', 'not submitted yet');
+  assert.strictEqual(S.loadState(fakeStore({ ...consented, step: 'payouts' }), '').step, 'plan', 'not submitted yet');
   assert.strictEqual(S.loadState(fakeStore({ step: 'payouts', submitted: true }), '').step, 'details');
   assert.strictEqual(S.loadState(fakeStore(), '?plan=dedicated').plan, 'dedicated');
   const broken = { getItem: () => '{oops', setItem: () => { throw new Error('private'); } };
@@ -67,7 +69,7 @@ test('state lives in sessionStorage and a saved step cannot skip ahead', () => {
 test('sign-up posts the exact fields to the existing Basic webhook and reads JSON', async () => {
   assert.strictEqual(A.SIGNUP_ENDPOINT, 'https://n8n-k7si.srv2090917.hstgr.cloud/webhook/doorpass-basic-signup');
   const body = A.signupBody({ ...good, tz: 'Europe/Paris', venue_type: 'disco' });
-  assert.deepStrictEqual([...body.keys()], A.SIGNUP_FIELDS);
+  assert.deepStrictEqual([...body.keys()], [...A.SIGNUP_FIELDS, ...A.CONSENT_FIELDS]);
   assert.strictEqual(body.get('tz'), 'America/Los_Angeles');
   assert.strictEqual(body.get('venue_type'), 'other');
   assert.strictEqual(body.get('agree'), 'yes');

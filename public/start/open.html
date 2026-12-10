@@ -31,6 +31,8 @@
     <div class="field"><label for="su-name">Your name</label><input id="su-name" data-field="name" type="text" autocomplete="name" required minlength="2" maxlength="100" aria-describedby="err-name"><p class="field-error" id="err-name" data-error="name" hidden></p></div>
     <div class="field"><label for="su-email">Work email</label><input id="su-email" data-field="email" type="email" inputmode="email" autocomplete="email" required maxlength="200" aria-describedby="err-email"><p class="field-error" id="err-email" data-error="email" hidden></p></div>
     <div class="field"><label for="su-venue">Venue or organization</label><input id="su-venue" data-field="venue" type="text" autocomplete="organization" required minlength="2" maxlength="100" aria-describedby="err-venue"><p class="field-error" id="err-venue" data-error="venue" hidden></p></div>
+    <div class="field check consent"><input id="su-consent" data-field="consent_terms" type="checkbox" name="consent_terms" value="true" required aria-describedby="su-consent-err"><label for="su-consent">I agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</label></div>
+    <p class="field-error" id="su-consent-err" data-error="consent_terms" hidden></p>
     <div class="signup-actions"><button class="btn btn-primary" type="submit">Continue</button></div>
   </form>
 </section>
@@ -48,11 +50,10 @@
     </fieldset>
     <p class="field-error" id="err-plan" data-error="plan" hidden></p>
     <p id="hosted-later" class="signup-sub" hidden>You start free today. Hosted billing is the last step of setup, after your venue is ready.</p>
-    <div class="field check"><input id="su-agree" data-field="agree" type="checkbox" value="yes" aria-describedby="err-agree"><label for="su-agree">I agree to the <a href="/terms.html">terms</a> and <a href="/privacy.html">privacy policy</a>.</label></div>
-    <p class="field-error" id="err-agree" data-error="agree" hidden></p>
     <div class="hp" aria-hidden="true"><label for="su-website">Leave this field empty</label><input id="su-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
     <p class="form-status" data-status role="status" aria-live="polite"></p>
     <div class="signup-actions"><button class="btn btn-ghost" type="button" data-back="details">Back</button><button class="btn btn-primary" type="submit">Continue</button></div>
+    <p class="legal-note">By continuing you agree to our <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
   </form>
 </section>
 
@@ -105,6 +106,7 @@
     <p><button class="btn btn-ghost btn-block" type="button" data-payouts>Set up payouts with Stripe</button></p>
     <p class="form-status" data-status role="status" aria-live="polite"></p>
     <div class="signup-actions"><button class="btn btn-ghost" type="button" data-back="event">Back</button><button class="btn btn-primary" type="submit">Finish setup</button></div>
+    <p class="legal-note">By continuing you agree to our <a href="/terms.html" target="_blank" rel="noopener">Terms</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
   </form>
 </section>
 
