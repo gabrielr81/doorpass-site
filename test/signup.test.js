@@ -7,8 +7,9 @@ const S = require('../public/js/signup.js');
 const A = require('../public/js/signup-adapter.js');
 const M = require('../public/js/main.js');
 
-// Flip to true in the PR that opens sign-up (README, "Opening /start").
-const GATE_OPEN = false;
+// 'parked' → 'preview' (Dec 11, 2026, live $1 test) → 'open' in the PR that opens sign-up (README, "Opening /start").
+const GATE = 'preview';
+const GATE_OPEN = GATE === 'open';
 
 const flow = readSite('start/open.html');
 const soon = readSite('start/index.html');
@@ -205,14 +206,17 @@ test('CTAs: Get started goes to /start/, Book a demo and Dedicated go to /demo/'
   assert.match(demo, /action="https:\/\/n8n-k7si\.srv2090917\.hstgr\.cloud\/webhook\/doorpass-request"/);
 });
 
-test(`gate ${GATE_OPEN ? 'ON (open)' : 'OFF (parked)'}: /start/ ${GATE_OPEN ? 'serves the flow' : 'is coming-soon and the flow file is redirected'}`, () => {
+test(`gate ${GATE}: /start/ ${GATE_OPEN ? 'serves the flow' : 'is coming-soon'}${GATE === 'parked' ? ' and the flow file is redirected' : ''}`, () => {
   const parked = /^\s*location = \/start\/open\.html \{ return 302 \/start\/; \}/m;
+  const parkedCommented = /^\s*# location = \/start\/open\.html \{ return 302 \/start\/; \}/m;
   const open = /^\s*location = \/start\/ \{ include \/etc\/nginx\/security-headers\.conf; add_header Cache-Control "no-cache"; try_files \/start\/open\.html =404; \}/m;
   const openCommented = /^\s*# location = \/start\/ \{[^\n]*try_files \/start\/open\.html =404; \}/m;
   if (GATE_OPEN) {
     assert.match(nginx, open); assert.doesNotMatch(nginx, parked);
   } else {
-    assert.match(nginx, parked); assert.match(nginx, openCommented); assert.doesNotMatch(nginx, open);
+    if (GATE === 'parked') assert.match(nginx, parked);
+    else { assert.doesNotMatch(nginx, parked); assert.match(nginx, parkedCommented); }   // preview: flow file served, unlinked
+    assert.match(nginx, openCommented); assert.doesNotMatch(nginx, open);
     assert.match(soon, /<h1>Online sign-up opens soon<\/h1>/);
     assert.doesNotMatch(soon, /<form|<input|signup\.js|webhook/);
     assert.match(soon, /href="\/demo\/(\?from=start-gate)?"/);
