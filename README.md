@@ -17,4 +17,6 @@ Marketing site for `doorpass.vip`. Static HTML, CSS and a little JavaScript, ser
 
 To open it, once the end-to-end test passes, the n8n sign-up workflows are on, and Gabriel says yes: in `nginx.conf`, comment out `location = /start/open.html { return 302 /start/; }` and uncomment the `location = /start/ { ... try_files /start/open.html =404; }` line under it. Flip `GATE_OPEN` to `true` in `test/signup.test.js` in the same PR. IT runs `nginx -t` and restarts the site.
 
+**Preview (Dec 11, 2026, per Gabriel):** the redirect line is commented out, so the unlinked `/start/open.html` works end to end (the confirm email returns there) while `/start/` still shows "opens soon". This is for the live $1 test. `GATE` in `test/signup.test.js` is `'preview'`.
+
 Local preview of the flow: `npm run dev`, then open <http://127.0.0.1:8080/start/open.html> (the dev server has no gate).
