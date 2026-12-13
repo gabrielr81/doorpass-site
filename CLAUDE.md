@@ -1,3 +1,5 @@
+> **Before any work, read https://github.com/gabrielr81/doorpass-90-day-plan/blob/main/START-HERE.md and follow it.**
+
 # Claude Code
 
 Read [docs/THEO-CLAUDE.md](docs/THEO-CLAUDE.md) at the start of every session (required reading). It is the Theo and Claude working agreement for the DoorPass 90-day sales plan, shared with doorpass-ticketing. Follow its "Sync protocol (Dec 10, 2026)" section for how you and Theo hand work back and forth on GitHub.
