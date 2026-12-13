@@ -9,7 +9,7 @@ const DEMO_URL = '/demo/';
 // Terms/Privacy consent (Gabriel, Dec 9, 2026): required on step 1, unchecked by default. Bump TERMS_VERSION when the Terms or Privacy Policy change.
 const TERMS_VERSION = '2026-12-09';
 const CONSENT_ERROR = 'Agree to the Terms of Service and Privacy Policy to continue.';
-const KEEP = ['step', 'name', 'email', 'venue', 'plan', 'code', 'consent_terms', 'consent_at', 'venue_type', 'capacity', 'tz', 'event_name', 'event_date', 'submitted', 'setup', 'upgraded'];
+const KEEP = ['step', 'name', 'email', 'venue', 'plan', 'code', 'consent_terms', 'consent_at', 'venue_type', 'capacity', 'tz', 'event_name', 'event_date', 'submitted', 'setup', 'upgraded', 'ended'];
 // The one-time setup token from confirming the email (link or 6-digit code). It proves the email, so it lets a visitor
 // who opened the link on another phone or laptop go straight to the venue step. Kept only in this tab (sessionStorage).
 const SETUP_TOKEN = /^[0-9a-f]{64}$/;
@@ -58,6 +58,19 @@ function consentFields(s, now) {
   return { consent_terms: ok ? 'true' : '', consent_at: ok ? (s.consent_at || (now || new Date()).toISOString()) : '', terms_version: TERMS_VERSION };
 }
 
+// The last screen. Normally "You're all set". When the setup link has expired or the venue is being finished by
+// hand, the page must not say "all set" (Launch week #14 item 2: an expired link opened on a phone showed "You're
+// all set" with no email, and the real message sat off screen at the top). Our own words, never the server's.
+const ENDED = {
+  expired: { heading: 'This setup link has expired', lead: 'Your venue is ready. Open the sign-in link we emailed you and finish setup from there.', label: 'Link expired' },
+  manual: { heading: "We're finishing your setup", lead: 'Gabriel will email your sign-in link within 2 days. Nothing else to do here.', label: 'Almost there' },
+};
+function doneView(s) {
+  const e = ENDED[s && s.ended];
+  if (e) return { heading: e.heading, lead: e.lead, label: e.label, email: false };
+  return { heading: "You're all set", lead: '', label: 'All set', email: true };
+}
+
 function stepIndex(step) { const i = STEPS.indexOf(step); return i < 0 ? 0 : i; }
 // The furthest step the saved answers allow, so a stored step can't skip validation.
 function allowedStep(s) {
@@ -103,8 +116,9 @@ function loadState(storage, search) {
   if (q) out.code = q;
   if (out.code && !CODE.test(out.code)) delete out.code;
   if (out.setup && !SETUP_TOKEN.test(out.setup)) delete out.setup;
+  if (out.ended && !Object.prototype.hasOwnProperty.call(ENDED, out.ended)) delete out.ended;
   const land = landing(search);
-  if (land.setup) { out.setup = land.setup; out.submitted = true; if (stepIndex(out.step) < stepIndex('venue')) out.step = 'venue'; }
+  if (land.setup) { delete out.ended; out.setup = land.setup; out.submitted = true; if (stepIndex(out.step) < stepIndex('venue')) out.step = 'venue'; }
   out.step = allowedStep(out);
   return out;
 }
@@ -115,7 +129,7 @@ function saveState(storage, s) {
   try { storage && storage.setItem(STORE_KEY, JSON.stringify(out)); } catch (e) { /* private mode: keep going */ }
 }
 
-if (typeof module !== 'undefined') module.exports = { TERMS_VERSION, CONSENT_ERROR, CONFIRM_MESSAGES, consentFields, STEPS, STEP_LABELS, PLANS, STORE_KEY, DEMO_URL, codeFromQuery, validateDetails, validatePlan, validateEvent, routePlan, allowedStep, landing, loadState, saveState };
+if (typeof module !== 'undefined') module.exports = { ENDED, doneView, TERMS_VERSION, CONSENT_ERROR, CONFIRM_MESSAGES, consentFields, STEPS, STEP_LABELS, PLANS, STORE_KEY, DEMO_URL, codeFromQuery, validateDetails, validatePlan, validateEvent, routePlan, allowedStep, landing, loadState, saveState };
 
 if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
   const root = document.getElementById('signup-flow');
@@ -161,6 +175,10 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
       const c = $('#code-value'); if (c) c.textContent = state.code || '';
     }
     for (const el of $$('[data-email]')) el.textContent = state.email || 'your email';
+    const view = doneView(state);
+    const h = $('#h-done'); if (h) h.textContent = view.heading;
+    const sent = $('[data-done-sent]'); if (sent) sent.hidden = !view.email;
+    const lead = $('[data-done-lead]'); if (lead) { lead.textContent = view.lead; lead.hidden = !view.lead; }
     const done = $('[data-done-note]');
     if (done) done.textContent = state.upgraded ? 'Hosted is on: $99 a month, no DoorPass fee on tickets. Your receipt is on its way.' : '';
     const later = $('#hosted-later'); if (later) later.hidden = state.plan !== 'hosted' || Boolean(state.code);
@@ -178,6 +196,7 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
 
   function show(step, focus) {
     trackStep(step);
+    if (step !== 'done') delete state.ended;
     state.step = step;
     saveState(store, state);
     for (const s of $$('[data-step]')) s.hidden = s.dataset.step !== step;
@@ -185,7 +204,7 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
     const bar = document.getElementById('signup-progress');
     if (bar) { bar.value = Math.min(i + 1, total); bar.max = total; }
     const label = document.getElementById('signup-progress-label');
-    if (label) label.textContent = step === 'done' ? 'All set' : `Step ${i + 1} of ${total}: ${STEP_LABELS[step]}`;
+    if (label) label.textContent = step === 'done' ? doneView(state).label : `Step ${i + 1} of ${total}: ${STEP_LABELS[step]}`;
     fill();
     if (focus !== false) { const h = $(`[data-step="${step}"] h2`); if (h) h.focus(); }
   }
@@ -277,8 +296,10 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
   $('[data-step="venue"] form').addEventListener('submit', (e) => { e.preventDefault(); read($('[data-step="venue"]')); show('event'); });
   const waiting = (section) => () => status(section, 'Your venue is almost ready. This takes about 3 minutes; keep this page open.');
   // A setup link that expired or a venue we finish by hand: the visitor's venue still arrives by email.
+  // The done screen says so itself (doneView), so the top notice is cleared rather than repeated off screen.
   function setupEnded(res) {
-    notice(res.error);
+    state.ended = res && res.expired ? 'expired' : 'manual';
+    notice('');
     show('done');
   }
 
@@ -350,7 +371,7 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
       if (r.email) state.email = r.email;
       if (r.venue) state.venue = r.venue;
       if (!state.plan) state.plan = r.plan_wanted;
-      if (r.state === 'failed') { setupEnded({ error: 'We are finishing your setup by hand. Gabriel will email your sign-in link within 2 days.' }); return; }
+      if (r.state === 'failed') { setupEnded({ failed: true }); return; }
       saveState(store, state);
       fill();
     });

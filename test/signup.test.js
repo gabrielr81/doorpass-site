@@ -247,3 +247,25 @@ test('ad tags survive a click from the gated /start page (or any page) to /demo'
   assert.strictEqual(own.get('utm_source'), 'flyer', "this page's own tags win");
   assert.match(readSite('start/index.html'), /href="\/demo\/\?from=start-gate"/, 'the gate page says where the visitor came from');
 });
+
+// Launch week #14 item 2 (Gabriel approved Dec 13, 2026): an expired setup link must not say "You're all set".
+test('done screen: an expired or hand-finished setup never says "You\'re all set"', () => {
+  assert.strictEqual(S.doneView({}).heading, "You're all set");
+  assert.strictEqual(S.doneView({}).email, true);
+  const exp = S.doneView({ ended: 'expired' });
+  assert.strictEqual(exp.heading, 'This setup link has expired');
+  assert.strictEqual(exp.email, false, 'no "sign-in link is on its way to your email" line');
+  assert.match(exp.lead, /sign-in link we emailed you/);
+  assert.doesNotMatch(exp.heading + exp.label, /all set/i);
+  assert.doesNotMatch(S.doneView({ ended: 'manual' }).heading, /all set/i);
+  const done = flow.slice(flow.indexOf('data-step="done"'));
+  assert.match(done, /data-done-sent/);
+  assert.match(done, /data-done-lead hidden/);
+});
+
+test('done screen: the ended flag is kept only with a known value and cleared by a fresh setup link', () => {
+  assert.strictEqual(S.loadState(fakeStore({ ...consented, submitted: true, step: 'done', ended: 'expired' }), '').ended, 'expired');
+  assert.strictEqual(S.loadState(fakeStore({ ...consented, ended: '<b>x</b>' }), '').ended, undefined);
+  const token = 'a'.repeat(64);
+  assert.strictEqual(S.loadState(fakeStore({ ...consented, ended: 'expired' }), `?setup=${token}`).ended, undefined);
+});
