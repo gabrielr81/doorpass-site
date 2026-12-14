@@ -1,4 +1,4 @@
-> **Before any work, read https://github.com/gabrielr81/doorpass-90-day-plan/blob/main/START-HERE.md and follow it.**
+> **Before any work, read https://github.com/gabrielr81/doorpass-launch/blob/main/START-HERE.md and follow it.**
 
 # Claude Code
 
