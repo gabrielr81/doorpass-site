@@ -100,7 +100,7 @@ test('a down webhook returns ok:false and does not throw', async () => {
 
 test('the page shows the email and phone when sending fails', () => {
   const js = readSite('js/main.js');
-  assert.ok(js.includes('support.com') && js.includes('775-313-0714'));
+  assert.ok(js.includes('support@doorpass.vip') && js.includes('775-313-0714'));
 });
 
 test('demo request shows a done card instead of a blank form (Dec 10, ads)', () => {

@@ -18,7 +18,7 @@ const CONSENT_FIELDS = ['consent_terms', 'consent_at', 'terms_version'];
 const ADAPTER_TERMS_VERSION = '2026-12-16';
 const TZS = ['America/Los_Angeles', 'America/Denver', 'America/Phoenix', 'America/Chicago', 'America/New_York', 'America/Anchorage', 'Pacific/Honolulu'];
 const VENUE_TYPES = ['nightclub', 'bar', 'music venue', 'sports', 'school', 'church', 'gym', 'club', 'promoter', 'festival', 'other'];
-const SIGNUP_FAIL = 'We could not send that. Your answers are still here. Try again, or email support.com.';
+const SIGNUP_FAIL = 'We could not send that. Your answers are still here. Try again, or email support@doorpass.vip.';
 
 // The browser's time zone when n8n accepts it, else Pacific (n8n's own default).
 function detectTz(intl) {

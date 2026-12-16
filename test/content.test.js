@@ -22,7 +22,7 @@ test('has all v2 sections', () => {
 });
 
 test('contact details present', () => {
-  assert.ok(html.includes('support.com'));
+  assert.ok(html.includes('support@doorpass.vip'));
   assert.ok(html.includes('775-313-0714'));
 });
 

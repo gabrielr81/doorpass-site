@@ -16,7 +16,7 @@ test('legal pages: visible Last updated date with the terms_version the forms se
 
 test('privacy covers the required topics', () => {
   const p = readSite('privacy.html');
-  for (const t of ['Umami', 'does not use cookies', 'does not track you across other websites', 'does not store IP addresses', 'Stripe', 'Resend', 'Hostinger', 'n8n', 'CRM', 'We do not sell or share personal information', 'DoorPass never sees or stores card numbers', 'NRS 603A.340', 'under 13', 'support@getrevenuecopilot.com', 'deletion', 'Global Privacy Control', 'authorized agent', 'Appeal', 'never shared with third parties or affiliates for their marketing', 'never used for face recognition']) assert.ok(p.includes(t), t);
+  for (const t of ['Umami', 'does not use cookies', 'does not track you across other websites', 'does not store IP addresses', 'Stripe', 'Resend', 'Hostinger', 'n8n', 'CRM', 'We do not sell or share personal information', 'DoorPass never sees or stores card numbers', 'NRS 603A.340', 'under 13', 'support@doorpass.vip', 'deletion', 'Global Privacy Control', 'authorized agent', 'Appeal', 'never shared with third parties or affiliates for their marketing', 'never used for face recognition']) assert.ok(p.includes(t), t);
 });
 
 test('terms match pricing and cover Stripe Connect, auto-renewal and Arizona law', () => {

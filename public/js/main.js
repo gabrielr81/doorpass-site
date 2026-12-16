@@ -24,7 +24,7 @@ const COPY = {
   dedicated: { button: 'Request Dedicated', done: "Thanks. We'll call you within the next business day." },
 };
 const DEMO_DONE = "Thanks. We'll call you within the next business day to set up your demo.";
-const FAIL = 'We could not send that. Your answers are still here. Email support.com or call 775-313-0714 and we will set you up.';
+const FAIL = 'We could not send that. Your answers are still here. Email support@doorpass.vip or call 775-313-0714 and we will set you up.';
 
 function clean(value) {
   return String(value == null ? '' : value).trim().slice(0, MAX);
