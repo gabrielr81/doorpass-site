@@ -3,7 +3,7 @@
 const FIELDS = ['name', 'venue', 'email', 'phone', 'venue_type', 'capacity', 'plan'];
 // Terms/Privacy consent (Gabriel, Dec 9, 2026). Bump TERMS_VERSION when the Terms or Privacy Policy change.
 const CONSENT_FIELDS = ['consent_terms', 'consent_at', 'terms_version'];
-const TERMS_VERSION = '2026-12-09';
+const TERMS_VERSION = '2026-12-16';
 const CONSENT_ERROR = 'Agree to the Terms of Service and Privacy Policy to continue.';
 const MAX = 200;
 // Where a request came from (#292): /demo/ sends source "demo", "demo-dedicated" (?plan=dedicated) or "demo-<from>"
@@ -24,7 +24,7 @@ const COPY = {
   dedicated: { button: 'Request Dedicated', done: "Thanks. We'll call you within the next business day." },
 };
 const DEMO_DONE = "Thanks. We'll call you within the next business day to set up your demo.";
-const FAIL = 'We could not send that. Your answers are still here. Email gabriel@getrevenuecopilot.com or call 775-313-0714 and we will set you up.';
+const FAIL = 'We could not send that. Your answers are still here. Email support@doorpass.vip or call 775-313-0714 and we will set you up.';
 
 function clean(value) {
   return String(value == null ? '' : value).trim().slice(0, MAX);

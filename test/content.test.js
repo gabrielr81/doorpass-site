@@ -22,7 +22,7 @@ test('has all v2 sections', () => {
 });
 
 test('contact details present', () => {
-  assert.ok(html.includes('gabriel@getrevenuecopilot.com'));
+  assert.ok(html.includes('support@doorpass.vip'));
   assert.ok(html.includes('775-313-0714'));
 });
 
@@ -77,7 +77,7 @@ test('terms and privacy exist, name the provider and an effective date; privacy 
   const terms = readSite('terms.html'); const privacy = readSite('privacy.html');
   for (const page of [terms, privacy]) {
     assert.match(page, /Revenue Copilot/);
-    assert.match(page, /Last updated:<\/strong> December 9, 2026 &middot; Version 2026-12-09/);
+    assert.match(page, /Last updated:<\/strong> December 16, 2026 &middot; Version 2026-12-16/);
     assert.doesNotMatch(page, /Draft, pending attorney review|\[Company legal name\]|\[State\]/);
   }
   assert.match(terms, /<h1>DoorPass Terms of Service<\/h1>/);

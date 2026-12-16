@@ -60,7 +60,7 @@ test('every page uses the shared header and footer', () => {
   assert.match(footer, /aria-label="Brand and contact"/);
   for (const label of ['Product', "Who it's for", 'Guides', 'Compare']) assert.match(footer, new RegExp(`<h2[^>]*>${label}</h2>`), label);
   assert.strictEqual((footer.match(/<nav\b/g) || []).length, 6);
-  assert.match(footer, /© 2026 DoorPass/);
+  assert.match(footer, /© 2026 Revenue Copilot LLC/);
   assert.match(footer, /class="foot-bottom"/);
   const home = readSite('index.html');
   assert.match(home, /href="\/start\/"[^>]*>Get started<\/a>/);
