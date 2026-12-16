@@ -36,12 +36,12 @@ test('/start: submit is blocked on step 1 until the box is checked, and the payl
   assert.deepStrictEqual(S.validateDetails({ ...d, consent_terms: 'yes' }), {});
   assert.strictEqual(S.allowedStep({ ...d, step: 'plan', submitted: false }), 'details', 'a saved step cannot skip consent');
   const c = S.consentFields({ ...d, consent_terms: 'yes', consent_at: '2026-12-10T06:00:00.000Z' });
-  assert.deepStrictEqual(c, { consent_terms: 'true', consent_at: '2026-12-10T06:00:00.000Z', terms_version: '2026-12-09' });
+  assert.deepStrictEqual(c, { consent_terms: 'true', consent_at: '2026-12-10T06:00:00.000Z', terms_version: '2026-12-16' });
   assert.match(S.consentFields({ consent_terms: 'yes' }).consent_at, /^\d{4}-\d\d-\d\dT[\d:.]+Z$/);
   const body = A.signupBody({ ...d, ...c });
   assert.strictEqual(body.get('consent_terms'), 'true');
   assert.strictEqual(body.get('consent_at'), '2026-12-10T06:00:00.000Z');
-  assert.strictEqual(body.get('terms_version'), '2026-12-09');
+  assert.strictEqual(body.get('terms_version'), '2026-12-16');
   assert.strictEqual(body.get('agree'), 'yes', 'the existing n8n agree field is still sent');
 });
 
@@ -51,10 +51,10 @@ test('/demo: the request payload carries consent, and the no-JS form has the hid
   const body = M.buildBody(fd);
   assert.strictEqual(body.get('consent_terms'), 'true');
   assert.strictEqual(body.get('consent_at'), '2026-12-10T06:00:00.000Z');
-  assert.strictEqual(body.get('terms_version'), '2026-12-09');
+  assert.strictEqual(body.get('terms_version'), '2026-12-16');
   const demo = readSite('demo/index.html');
   assert.match(demo, /<input type="hidden" name="consent_at" value="">/);
-  assert.match(demo, /<input type="hidden" name="terms_version" value="2026-12-09">/);
+  assert.match(demo, /<input type="hidden" name="terms_version" value="2026-12-16">/);
   assert.match(demo, /\/js\/main\.js/, 'JS fills consent_at and shows the inline error');
 });
 

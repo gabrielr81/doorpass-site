@@ -7,7 +7,7 @@ const CODE = /^DP-[0-9A-F]{8}$/;
 const STORE_KEY = 'doorpass-signup-v1';
 const DEMO_URL = '/demo/';
 // Terms/Privacy consent (Gabriel, Dec 9, 2026): required on step 1, unchecked by default. Bump TERMS_VERSION when the Terms or Privacy Policy change.
-const TERMS_VERSION = '2026-12-09';
+const TERMS_VERSION = '2026-12-16';
 const CONSENT_ERROR = 'Agree to the Terms of Service and Privacy Policy to continue.';
 const KEEP = ['step', 'name', 'email', 'venue', 'plan', 'code', 'consent_terms', 'consent_at', 'venue_type', 'capacity', 'tz', 'event_name', 'event_date', 'submitted', 'setup', 'upgraded', 'ended'];
 // The one-time setup token from confirming the email (link or 6-digit code). It proves the email, so it lets a visitor
@@ -63,7 +63,7 @@ function consentFields(s, now) {
 // all set" with no email, and the real message sat off screen at the top). Our own words, never the server's.
 const ENDED = {
   expired: { heading: 'This setup link has expired', lead: 'Your venue is ready. Open the sign-in link we emailed you and finish setup from there.', label: 'Link expired' },
-  manual: { heading: "We're finishing your setup", lead: 'Gabriel will email your sign-in link within 2 days. Nothing else to do here.', label: 'Almost there' },
+  manual: { heading: "We're finishing your setup", lead: 'We will email your sign-in link within 2 days. Nothing else to do here.', label: 'Almost there' },
 };
 function doneView(s) {
   const e = ENDED[s && s.ended];

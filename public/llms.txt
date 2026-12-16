@@ -1,6 +1,6 @@
 # DoorPass
 
-> DoorPass is an event ticketing and door check-in system for venues, nightclubs, member clubs and event promoters in the United States, built as the alternative to Ticketmaster and Eventbrite for small venues up to 500 capacity. Guests get QR tickets by email; door staff scan them with any phone or laptop camera in the browser, with no app to install, and scanning keeps working offline. Each venue gets its own isolated copy of its guest data. Made by Revenue Copilot.
+> DoorPass is an event ticketing and door check-in system for venues, nightclubs, member clubs and event promoters in the United States, built as the alternative to Ticketmaster and Eventbrite for small venues up to 500 capacity. Guests get QR tickets by email; door staff scan them with any phone or laptop camera in the browser, with no app to install, and scanning keeps working offline. Each venue gets its own isolated copy of its guest data. Made by Revenue Copilot LLC.
 
 ## Key facts
 - Web only: runs in the browser on any modern phone, tablet or laptop. No app to install.
@@ -58,5 +58,5 @@
 - [Terms](https://doorpass.vip/terms.html)
 
 ## Contact
-- Email: gabriel@getrevenuecopilot.com
+- Email: support.com
 - Phone: +1 775-313-0714

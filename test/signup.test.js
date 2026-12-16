@@ -235,14 +235,14 @@ test('ad tags survive a click from the gated /start page (or any page) to /demo'
   const A = require('../public/js/analytics.js');
   const mem = new Map();
   const s = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)) };
-  assert.deepStrictEqual(A.remember('?utm_source=ig&utm_campaign=moses-dec&x=1', s), { utm_source: 'ig', utm_campaign: 'moses-dec' });
+  assert.deepStrictEqual(A.remember('?utm_source=ig&utm_campaign=promo-dec&x=1', s), { utm_source: 'ig', utm_campaign: 'promo-dec' });
   A.remember('?utm_source=later', s);
-  assert.deepStrictEqual(A.utm(s), { utm_source: 'ig', utm_campaign: 'moses-dec' }, 'the first ad wins');
+  assert.deepStrictEqual(A.utm(s), { utm_source: 'ig', utm_campaign: 'promo-dec' }, 'the first ad wins');
   assert.deepStrictEqual(A.remember('', null), null, 'no storage: nothing breaks');
   const fd = new FormData();
   for (const [k, v] of Object.entries({ name: 'Ana', venue: 'Club', email: 'a@b.co', source: 'demo', consent_terms: 'true' })) fd.set(k, v);
   const body = M.buildBody(fd, { search: '?from=start-gate', page: '/demo/', utm: A.utm(s) });
-  assert.deepStrictEqual([body.get('source'), body.get('utm_source'), body.get('utm_campaign')], ['demo-start-gate', 'ig', 'moses-dec']);
+  assert.deepStrictEqual([body.get('source'), body.get('utm_source'), body.get('utm_campaign')], ['demo-start-gate', 'ig', 'promo-dec']);
   const own = M.buildBody(fd, { search: '?utm_source=flyer', page: '/demo/', utm: A.utm(s) });
   assert.strictEqual(own.get('utm_source'), 'flyer', "this page's own tags win");
   assert.match(readSite('start/index.html'), /href="\/demo\/\?from=start-gate"/, 'the gate page says where the visitor came from');

@@ -15,10 +15,10 @@ const SETUP_ENDPOINT = 'https://n8n-k7si.srv2090917.hstgr.cloud/webhook/doorpass
 const SIGNUP_FIELDS = ['name', 'venue', 'email', 'phone', 'venue_type', 'tz', 'agree', 'website', 'code', 'plan'];
 // Consent (Dec 9, 2026): extra fields. n8n ignores fields it doesn't read; doorpass-ticketing #292 asks the backend to store them.
 const CONSENT_FIELDS = ['consent_terms', 'consent_at', 'terms_version'];
-const ADAPTER_TERMS_VERSION = '2026-12-09';
+const ADAPTER_TERMS_VERSION = '2026-12-16';
 const TZS = ['America/Los_Angeles', 'America/Denver', 'America/Phoenix', 'America/Chicago', 'America/New_York', 'America/Anchorage', 'Pacific/Honolulu'];
 const VENUE_TYPES = ['nightclub', 'bar', 'music venue', 'sports', 'school', 'church', 'gym', 'club', 'promoter', 'festival', 'other'];
-const SIGNUP_FAIL = 'We could not send that. Your answers are still here. Try again, or email gabriel@getrevenuecopilot.com.';
+const SIGNUP_FAIL = 'We could not send that. Your answers are still here. Try again, or email support.com.';
 
 // The browser's time zone when n8n accepts it, else Pacific (n8n's own default).
 function detectTz(intl) {
