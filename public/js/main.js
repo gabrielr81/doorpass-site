@@ -17,7 +17,7 @@ function sourceFor(base, search) {
   const from = tag(q.get('from'));
   return from ? `demo-${from}` : q.get('plan') === 'dedicated' ? 'demo-dedicated' : 'demo';
 }
-const HOSTED_ENDPOINT = 'https://n8n-k7si.srv2090917.hstgr.cloud/webhook/doorpass-hosted-checkout';
+const HOSTED_ENDPOINT = 'https://console.doorpass.vip/hosted/checkout';
 const GOING = 'Taking you to secure payment...';
 const COPY = {
   hosted: { button: 'Get your account', done: "You're in. Check your email for your sign-in link." },

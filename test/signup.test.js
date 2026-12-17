@@ -69,7 +69,7 @@ test('state lives in sessionStorage and a saved step cannot skip ahead', () => {
 });
 
 test('sign-up posts the exact fields to the existing Basic webhook and reads JSON', async () => {
-  assert.strictEqual(A.SIGNUP_ENDPOINT, 'https://n8n-k7si.srv2090917.hstgr.cloud/webhook/doorpass-basic-signup');
+  assert.strictEqual(A.SIGNUP_ENDPOINT, 'https://console.doorpass.vip/basic/signup');
   const body = A.signupBody({ ...good, tz: 'Europe/Paris', venue_type: 'disco' });
   assert.deepStrictEqual([...body.keys()], [...A.SIGNUP_FIELDS, ...A.CONSENT_FIELDS]);
   assert.strictEqual(body.get('tz'), 'America/Los_Angeles');
@@ -95,9 +95,10 @@ function fakeN8n(...answers) {
 }
 const quick = { sleep: async () => {}, delay: 0 };
 
-test('every backend call goes to a real n8n webhook (no stubs left), and the flow only talks to the adapter', () => {
+test('every backend call goes to the app on console.doorpass.vip (no stubs left), and the flow only talks to the adapter', () => {
   const src = readSite('js/signup-adapter.js').replace(/^\s*\/\/.*$/gm, '');  // code only, not comments
-  assert.deepStrictEqual([...new Set(src.match(/\/webhook\/[a-z-]+/g))].sort(), ['/webhook/doorpass-basic-confirm-code', '/webhook/doorpass-basic-setup', '/webhook/doorpass-basic-signup']);
+  assert.deepStrictEqual([...new Set(src.match(/https:\/\/console\.doorpass\.vip\/[a-z/-]+/g))].sort(), ['https://console.doorpass.vip/basic/confirm-code', 'https://console.doorpass.vip/basic/setup', 'https://console.doorpass.vip/basic/signup']);
+  assert.doesNotMatch(src, /n8n/, 'no call goes through n8n any more');
   assert.doesNotMatch(src, /unsupported/);
   assert.doesNotMatch(readSite('js/signup.js'), /fetch\(|webhook/, 'the flow only talks to the adapter');
   assert.strictEqual(A.signupBody({ ...good, plan: 'hosted' }).get('plan'), 'hosted');

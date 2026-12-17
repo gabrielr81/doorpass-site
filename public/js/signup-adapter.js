@@ -1,5 +1,6 @@
 // DoorPass sign-up: the ONE place the /start flow talks to the backend.
-// Every call goes to an n8n webhook described in doorpass-ticketing deploy/n8n/README.md (sections 6 and 8, #292):
+// Every call goes straight to the DoorPass app on console.doorpass.vip (moved from n8n, Gabriel Dec 15-17, 2026);
+// the routes keep the n8n webhooks' requests and answers (doorpass-ticketing console/app.js):
 //   submitSignup  -> POST /webhook/doorpass-basic-signup (form-encoded: name, venue, email, phone, venue_type, tz, agree,
 //                    website (honeypot), code, plan + consent). Answers {ok, error} as JSON (Accept: application/json).
 //                    A well-formed trial code (DP-XXXXXXXX) starts a one-event trial; plan=hosted without a code is
@@ -9,9 +10,9 @@
 //   resumeSetup, saveSetup, payoutsLink, hostedUpgrade -> POST /webhook/doorpass-basic-setup {op, setup, ...}.
 //                    setup is the one-time token from confirming (64 hex characters, 24 hours). While the new venue is
 //                    still being set up (about 3 minutes) the webhook answers {pending: true}; these calls wait and retry.
-const SIGNUP_ENDPOINT = 'https://n8n-k7si.srv2090917.hstgr.cloud/webhook/doorpass-basic-signup';
-const CONFIRM_ENDPOINT = 'https://n8n-k7si.srv2090917.hstgr.cloud/webhook/doorpass-basic-confirm-code';
-const SETUP_ENDPOINT = 'https://n8n-k7si.srv2090917.hstgr.cloud/webhook/doorpass-basic-setup';
+const SIGNUP_ENDPOINT = 'https://console.doorpass.vip/basic/signup';
+const CONFIRM_ENDPOINT = 'https://console.doorpass.vip/basic/confirm-code';
+const SETUP_ENDPOINT = 'https://console.doorpass.vip/basic/setup';
 const SIGNUP_FIELDS = ['name', 'venue', 'email', 'phone', 'venue_type', 'tz', 'agree', 'website', 'code', 'plan'];
 // Consent (Dec 9, 2026): extra fields. n8n ignores fields it doesn't read; doorpass-ticketing #292 asks the backend to store them.
 const CONSENT_FIELDS = ['consent_terms', 'consent_at', 'terms_version'];

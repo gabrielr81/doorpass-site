@@ -11,8 +11,8 @@ const fd = (over = {}) => {
 };
 const reply = (status, body) => async () => ({ ok: status < 400, status, json: async () => body });
 
-test('Hosted goes to the n8n checkout webhook and asks for JSON', async () => {
-  assert.strictEqual(HOSTED_ENDPOINT, 'https://n8n-k7si.srv2090917.hstgr.cloud/webhook/doorpass-hosted-checkout');
+test('Hosted goes to the app checkout route and asks for JSON', async () => {
+  assert.strictEqual(HOSTED_ENDPOINT, 'https://console.doorpass.vip/hosted/checkout');
   let url, opts;
   const r = await startCheckout(fd(), async (u, o) => { url = u; opts = o; return { ok: true, status: 200, json: async () => ({ url: 'https://checkout.stripe.com/c/pay/cs_test_1' }) }; });
   assert.strictEqual(url, HOSTED_ENDPOINT);
