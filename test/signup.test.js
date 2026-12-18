@@ -270,3 +270,20 @@ test('done screen: the ended flag is kept only with a known value and cleared by
   const token = 'a'.repeat(64);
   assert.strictEqual(S.loadState(fakeStore({ ...consented, ended: 'expired' }), `?setup=${token}`).ended, undefined);
 });
+
+// Gabriel, Dec 17, 2026: after the last form, a phone showed the form with "keep this page open" while the venue was
+// built. Now a "Check your email" screen replaces the form while the save waits, and show() hides it again.
+test('after the last form, a waiting venue shows a "Check your email" screen, not the form', () => {
+  const wait = flow.slice(flow.indexOf('data-wait'), flow.indexOf('data-step="payouts"'));
+  assert.match(wait, /hidden>/, 'hidden until needed');
+  assert.match(wait, /Check your email in a few minutes/);
+  assert.match(wait, /data-email/);
+  assert.match(wait, /data-venue-name/);
+  assert.match(wait, /You can close this page/);
+  const js = fs.readFileSync(path.join(root, 'public/js/signup.js'), 'utf8');
+  const eventStep = js.slice(js.indexOf('[data-step="event"] form'), js.indexOf('[data-payouts]'));
+  assert.match(eventStep, /onWait: waitScreen\(section\)/);
+  assert.match(eventStep, /unwait\(section\);\s*status\(section, res\.error, true\)/);
+  const showFn = js.slice(js.indexOf('function show('), js.indexOf('function read('));
+  assert.match(showFn, /\[data-wait\]/, 'moving to any step hides the wait screen');
+});
