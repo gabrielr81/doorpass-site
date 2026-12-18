@@ -175,6 +175,7 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
       const c = $('#code-value'); if (c) c.textContent = state.code || '';
     }
     for (const el of $$('[data-email]')) el.textContent = state.email || 'your email';
+    for (const el of $$('[data-venue-name]')) el.textContent = state.venue || 'your venue';
     const view = doneView(state);
     const h = $('#h-done'); if (h) h.textContent = view.heading;
     const sent = $('[data-done-sent]'); if (sent) sent.hidden = !view.email;
@@ -200,6 +201,7 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
     state.step = step;
     saveState(store, state);
     for (const s of $$('[data-step]')) s.hidden = s.dataset.step !== step;
+    const wait = $('[data-wait]'); if (wait) wait.hidden = true;
     const i = stepIndex(step), total = STEPS.length - 1;
     const bar = document.getElementById('signup-progress');
     if (bar) { bar.value = Math.min(i + 1, total); bar.max = total; }
@@ -295,6 +297,24 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
 
   $('[data-step="venue"] form').addEventListener('submit', (e) => { e.preventDefault(); read($('[data-step="venue"]')); show('event'); });
   const waiting = (section) => () => status(section, 'Your venue is almost ready. This takes about 3 minutes; keep this page open.');
+  // After the last form (Gabriel, Dec 17, 2026: staying on the form while the venue is built was confusing on a phone):
+  // while the venue is still being set up, the form is swapped for a "Check your email" screen. The save keeps going
+  // in the background; when it ends, show() moves on to payouts (or back to the form with the error).
+  function waitScreen(section) {
+    return () => {
+      const wait = $('[data-wait]');
+      if (!wait || !wait.hidden) return;
+      fill();
+      section.hidden = true;
+      wait.hidden = false;
+      const h = $('#h-wait'); if (h) h.focus();
+    };
+  }
+  function unwait(section) {
+    const wait = $('[data-wait]');
+    if (wait) wait.hidden = true;
+    section.hidden = false;
+  }
   // A setup link that expired or a venue we finish by hand: the visitor's venue still arrives by email.
   // The done screen says so itself (doneView), so the top notice is cleared rather than repeated off screen.
   function setupEnded(res) {
@@ -314,10 +334,11 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
     const button = $('button[type="submit"]', section);
     button.disabled = true;
     status(section, 'Saving...');
-    const res = await api.saveSetup(state.setup, { venue_type: state.venue_type, capacity: state.capacity, tz: state.tz, event_name: state.event_name, event_date: state.event_date }, undefined, { onWait: waiting(section) });
+    const res = await api.saveSetup(state.setup, { venue_type: state.venue_type, capacity: state.capacity, tz: state.tz, event_name: state.event_name, event_date: state.event_date }, undefined, { onWait: waitScreen(section) });
     button.disabled = false;
     if (res.ok) { status(section, ''); show('payouts'); return; }
     if (res.expired || res.failed) { setupEnded(res); return; }
+    unwait(section);
     status(section, res.error, true);
   });
 
