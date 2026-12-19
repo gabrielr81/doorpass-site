@@ -8,7 +8,7 @@ const A = require('../public/js/signup-adapter.js');
 const M = require('../public/js/main.js');
 
 // 'parked' → 'preview' (Dec 11, 2026, live $1 test) → 'open' in the PR that opens sign-up (README, "Opening /start").
-const GATE = 'preview';
+const GATE = 'open';
 const GATE_OPEN = GATE === 'open';
 
 const flow = readSite('start/open.html');
