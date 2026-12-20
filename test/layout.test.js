@@ -42,7 +42,7 @@ test('hero images are versioned: /assets is cached for a year, so a changed imag
 test('every page uses the shared header and footer', () => {
   const pub = path.join(root, 'public');
   const pages = fs.readdirSync(pub, { recursive: true }).map(String).filter((f) => f.endsWith('.html') && !f.startsWith('assets/') && !f.startsWith('partials/'));
-  assert.strictEqual(pages.length, 47); // 43 + the coming-soon page, the sign-up flow (start/open.html), start/check-email.html and /demo/
+  assert.strictEqual(pages.length, 48); // 43 + the coming-soon page, the sign-up flow (start/open.html), start/check-email.html, /demo/ and /get-paid/ (Stripe's site link for venue payouts)
   for (const f of pages) {
     const raw = fs.readFileSync(path.join(pub, f), 'utf8');
     assert.match(raw, /<!--#include virtual="\/partials\/header.html" -->/, f);
