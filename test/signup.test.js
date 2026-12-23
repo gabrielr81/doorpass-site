@@ -18,10 +18,14 @@ const fakeStore = (init) => { const m = new Map(init ? [[S.STORE_KEY, JSON.strin
 const good = { name: 'Ana Ruiz', email: 'ana@club.co', venue: 'Club Uno' };
 const consented = { ...good, consent_terms: 'yes', consent_at: '2026-12-10T06:00:00.000Z' };
 
-test('step 1 asks name, email and venue plus the Terms/Privacy checkbox, and validates like n8n', () => {
+test('step 1 asks name, email, optional phone and venue plus the Terms/Privacy checkbox, and validates like n8n', () => {
   const step1 = flow.slice(flow.indexOf('data-step="details"'), flow.indexOf('data-step="plan"'));
-  assert.deepStrictEqual([...step1.matchAll(/data-field="([^"]+)"/g)].map((m) => m[1]), ['name', 'email', 'venue', 'consent_terms']);
+  assert.deepStrictEqual([...step1.matchAll(/data-field="([^"]+)"/g)].map((m) => m[1]), ['name', 'email', 'phone', 'venue', 'consent_terms']);
+  assert.match(step1, /id="su-phone"[^>]*type="tel"[^>]*autocomplete="tel"[^>]*maxlength="30"/);
+  assert.match(step1, /Mobile phone/);
+  assert.doesNotMatch(step1, /id="su-phone"[^>]*required/);
   assert.deepStrictEqual(S.validateDetails(consented), {});
+  assert.deepStrictEqual(S.validateDetails({ ...consented, phone: '' }), {}, 'empty phone does not block');
   assert.ok(S.validateDetails(good).consent_terms, 'blocked without consent');
   assert.deepStrictEqual(Object.keys(S.validateDetails({ name: 'A', email: 'nope', venue: '' })), ['name', 'email', 'venue', 'consent_terms']);
   assert.ok(S.validateDetails({ ...good, email: 'a@b' }).email, 'needs a real domain');
@@ -49,10 +53,52 @@ test('trial code: ?code= only when well formed, shown as a note, sent to n8n', (
   assert.strictEqual(S.codeFromQuery('?code=DP-<script>'), '');
   assert.deepStrictEqual(S.routePlan('hosted', 'DP-0A1B2C3D'), { submit: true, code: 'DP-0A1B2C3D', hostedLater: false });
   assert.strictEqual(S.loadState(fakeStore(), '?code=dp-0a1b2c3d').code, 'DP-0A1B2C3D');
-  assert.strictEqual(S.loadState(fakeStore({ code: 'bad' }), '').code, undefined);
+  assert.strictEqual(S.loadState(fakeStore({ code: '<script>' }), '').code, undefined);
   assert.match(flow, /id="code-note"[^>]*hidden/);
+  assert.match(flow, /Trial code <strong id="code-value"><\/strong> applied/);
   assert.ok(A.SIGNUP_FIELDS.includes('code'));
   assert.match(A.signupBody({ ...good, code: 'DP-0A1B2C3D' }).toString(), /code=DP-0A1B2C3D/);
+});
+
+test('campaign codes: VIP and names with -/_ are kept; junk is dropped', () => {
+  assert.strictEqual(S.codeFromQuery('?code=VIP'), 'VIP');
+  assert.strictEqual(S.codeFromQuery('?code=vip'), 'VIP');
+  assert.strictEqual(S.codeFromQuery('?code=%20Vip%20'), 'VIP');
+  assert.strictEqual(S.codeFromQuery('?code=spring-26'), 'SPRING-26');
+  assert.strictEqual(S.codeFromQuery('?code=ig_vip'), 'IG_VIP');
+  assert.strictEqual(S.codeFromQuery('?code=<script>'), '');
+  assert.strictEqual(S.codeFromQuery('?code=' + 'A'.repeat(40)), '');
+  assert.strictEqual(S.codeFromQuery('?code=A'), '', 'campaign names need 2-32 characters');
+  assert.deepStrictEqual(S.routePlan('hosted', 'vip'), { submit: true, code: 'VIP', hostedLater: false });
+  assert.deepStrictEqual(S.routePlan('basic', 'SPRING-26'), { submit: true, code: 'SPRING-26', hostedLater: false });
+  assert.deepStrictEqual(S.routePlan('hosted', '<script>'), { submit: true, code: '', hostedLater: true });
+  assert.strictEqual(S.loadState(fakeStore(), '?code=vip').code, 'VIP');
+  assert.strictEqual(S.loadState(fakeStore({ code: 'vip' }), '').code, 'VIP');
+  assert.strictEqual(S.loadState(fakeStore({ code: 'A'.repeat(40) }), '').code, undefined);
+  assert.match(A.signupBody({ ...good, code: 'VIP' }).toString(), /(?:^|&)code=VIP(?:&|$)/);
+});
+
+test('phone and UTM tags are kept in state and sent with the sign-up POST', () => {
+  const landed = S.loadState(fakeStore(), '?code=vip&utm_source=ig&utm_medium=social&utm_campaign=reno-vip');
+  assert.deepStrictEqual([landed.code, landed.utm_source, landed.utm_medium, landed.utm_campaign], ['VIP', 'ig', 'social', 'reno-vip']);
+  const stored = fakeStore();
+  S.saveState(stored, { ...consented, phone: '775-555-0100', utm_source: 'flyer', utm_campaign: 'dec' });
+  const again = S.loadState(stored, '');
+  assert.deepStrictEqual([again.phone, again.utm_source, again.utm_campaign], ['775-555-0100', 'flyer', 'dec']);
+  const long = 'x'.repeat(140);
+  const cleaned = S.loadState(fakeStore(), `?utm_source=${long}&utm_medium=<script>ads&utm_campaign=ok`);
+  assert.strictEqual(cleaned.utm_source.length, 100);
+  assert.strictEqual(cleaned.utm_medium, 'script ads');
+  assert.strictEqual(cleaned.utm_campaign, 'ok');
+  const body = A.signupBody({ ...good, phone: '775-555-0100', utm_source: 'ig', utm_medium: 'social', utm_campaign: 'reno-vip' });
+  assert.strictEqual(body.get('phone'), '775-555-0100');
+  assert.deepStrictEqual([body.get('utm_source'), body.get('utm_medium'), body.get('utm_campaign')], ['ig', 'social', 'reno-vip']);
+  const empty = A.signupBody({ ...good, phone: '', utm_source: long, utm_medium: '<b>x</b>' });
+  assert.strictEqual(empty.get('phone'), '');
+  assert.strictEqual(empty.get('utm_source').length, 100);
+  assert.strictEqual(empty.get('utm_medium'), 'b x /b');
+  assert.ok(A.SIGNUP_FIELDS.includes('phone'));
+  assert.deepStrictEqual(A.SIGNUP_UTM_FIELDS, ['utm_source', 'utm_medium', 'utm_campaign']);
 });
 
 test('state lives in sessionStorage and a saved step cannot skip ahead', () => {
@@ -71,7 +117,7 @@ test('state lives in sessionStorage and a saved step cannot skip ahead', () => {
 test('sign-up posts the exact fields to the existing Basic webhook and reads JSON', async () => {
   assert.strictEqual(A.SIGNUP_ENDPOINT, 'https://console.doorpass.vip/basic/signup');
   const body = A.signupBody({ ...good, tz: 'Europe/Paris', venue_type: 'disco' });
-  assert.deepStrictEqual([...body.keys()], [...A.SIGNUP_FIELDS, ...A.CONSENT_FIELDS]);
+  assert.deepStrictEqual([...body.keys()], [...A.SIGNUP_FIELDS, ...A.CONSENT_FIELDS, ...A.SIGNUP_UTM_FIELDS]);
   assert.strictEqual(body.get('tz'), 'America/Los_Angeles');
   assert.strictEqual(body.get('venue_type'), 'other');
   assert.strictEqual(body.get('agree'), 'yes');

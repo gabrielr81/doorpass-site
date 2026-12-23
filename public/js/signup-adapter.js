@@ -3,8 +3,9 @@
 // the routes keep the n8n webhooks' requests and answers (doorpass-ticketing console/app.js):
 //   submitSignup  -> POST /webhook/doorpass-basic-signup (form-encoded: name, venue, email, phone, venue_type, tz, agree,
 //                    website (honeypot), code, plan + consent). Answers {ok, error} as JSON (Accept: application/json).
-//                    A well-formed trial code (DP-XXXXXXXX) starts a one-event trial; plan=hosted without a code is
-//                    remembered so the last step can offer Hosted billing.
+//                    A well-formed trial code (DP-XXXXXXXX or a campaign name such as VIP) starts a one-event trial;
+//                    plan=hosted without a code is remembered so the last step can offer Hosted billing.
+//                    Optional phone and utm_* tags ride along for campaign-code checks and attribution.
 //   confirmCode   -> POST /webhook/doorpass-basic-confirm-code {email, code} -> {ok, setup} (the 6-digit code in the email).
 //                    The email's link does the same and comes back here as /start/open.html?setup=<token>.
 //   resumeSetup, saveSetup, payoutsLink, hostedUpgrade -> POST /webhook/doorpass-basic-setup {op, setup, ...}.
@@ -16,6 +17,9 @@ const SETUP_ENDPOINT = 'https://console.doorpass.vip/basic/setup';
 const SIGNUP_FIELDS = ['name', 'venue', 'email', 'phone', 'venue_type', 'tz', 'agree', 'website', 'code', 'plan'];
 // Consent (Dec 9, 2026): extra fields. n8n ignores fields it doesn't read; doorpass-ticketing #292 asks the backend to store them.
 const CONSENT_FIELDS = ['consent_terms', 'consent_at', 'terms_version'];
+// Attribution (doorpass-site#69): cleaned, max 100 chars. Harmless if an older backend ignores them.
+const SIGNUP_UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign'];
+const cleanField = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const ADAPTER_TERMS_VERSION = '2026-12-16';
 const TZS = ['America/Los_Angeles', 'America/Denver', 'America/Phoenix', 'America/Chicago', 'America/New_York', 'America/Anchorage', 'Pacific/Honolulu'];
 const VENUE_TYPES = ['nightclub', 'bar', 'music venue', 'sports', 'school', 'church', 'gym', 'club', 'promoter', 'festival', 'other'];
@@ -36,10 +40,11 @@ function signupBody(data) {
   if (d.plan !== 'hosted') d.plan = 'basic';
   if (!TZS.includes(d.tz)) d.tz = 'America/Los_Angeles';
   if (!VENUE_TYPES.includes(d.venue_type)) d.venue_type = 'other';
-  for (const f of SIGNUP_FIELDS) body.set(f, String(d[f] == null ? '' : d[f]).trim().slice(0, 200));
+  for (const f of SIGNUP_FIELDS) body.set(f, String(d[f] == null ? '' : d[f]).trim().slice(0, f === 'phone' ? 30 : 200));
   if (!d.terms_version) d.terms_version = ADAPTER_TERMS_VERSION;
   if (d.consent_terms === 'yes') d.consent_terms = 'true';  // flow state uses 'yes'
   for (const f of CONSENT_FIELDS) body.set(f, String(d[f] == null ? '' : d[f]).trim().slice(0, 200));
+  for (const f of SIGNUP_UTM_FIELDS) body.set(f, cleanField(d[f], 100));
   return body;
 }
 
@@ -138,5 +143,5 @@ async function hostedUpgrade(token, fetchImpl, opts) {
 }
 
 const adapter = { submitSignup, confirmCode, resumeSetup, saveSetup, payoutsLink, hostedUpgrade };
-if (typeof module !== 'undefined') module.exports = { CONSENT_FIELDS, ADAPTER_TERMS_VERSION, adapter, signupBody, detectTz, postJson, SIGNUP_ENDPOINT, CONFIRM_ENDPOINT, SETUP_ENDPOINT, SIGNUP_FIELDS, SIGNUP_FAIL, TZS, VENUE_TYPES, TRY_AGAIN };
+if (typeof module !== 'undefined') module.exports = { CONSENT_FIELDS, SIGNUP_UTM_FIELDS, ADAPTER_TERMS_VERSION, adapter, signupBody, detectTz, postJson, SIGNUP_ENDPOINT, CONFIRM_ENDPOINT, SETUP_ENDPOINT, SIGNUP_FIELDS, SIGNUP_FAIL, TZS, VENUE_TYPES, TRY_AGAIN };
 if (typeof window !== 'undefined') window.DoorPassSignupAdapter = adapter;
