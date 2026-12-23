@@ -30,10 +30,11 @@
 
 <section data-step="details" class="signup-card" aria-labelledby="h-details">
   <h2 id="h-details" tabindex="-1">Tell us who you are</h2>
-  <p class="signup-sub">Three quick questions. No card needed.</p>
+  <p class="signup-sub">Name, email and venue. Phone is optional. No card needed.</p>
   <form novalidate>
     <div class="field"><label for="su-name">Your name</label><input id="su-name" data-field="name" type="text" autocomplete="name" required minlength="2" maxlength="100" aria-describedby="err-name"><p class="field-error" id="err-name" data-error="name" hidden></p></div>
     <div class="field"><label for="su-email">Work email</label><input id="su-email" data-field="email" type="email" inputmode="email" autocomplete="email" required maxlength="200" aria-describedby="err-email"><p class="field-error" id="err-email" data-error="email" hidden></p></div>
+    <div class="field"><label for="su-phone">Mobile phone <span class="opt">(optional)</span></label><input id="su-phone" data-field="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30"></div>
     <div class="field"><label for="su-venue">Venue or organization</label><input id="su-venue" data-field="venue" type="text" autocomplete="organization" required minlength="2" maxlength="100" aria-describedby="err-venue"><p class="field-error" id="err-venue" data-error="venue" hidden></p></div>
     <div class="field check consent"><input id="su-consent" data-field="consent_terms" type="checkbox" name="consent_terms" value="true" required aria-describedby="su-consent-err"><label for="su-consent">I agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</label></div>
     <p class="field-error" id="su-consent-err" data-error="consent_terms" hidden></p>

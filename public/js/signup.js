@@ -4,12 +4,15 @@ const STEPS = ['details', 'plan', 'email', 'venue', 'event', 'payouts', 'done'];
 const STEP_LABELS = { details: 'Details', plan: 'Plan', email: 'Confirm email', venue: 'Venue', event: 'First event', payouts: 'Payouts', done: 'Done' };
 const PLANS = ['basic', 'hosted', 'dedicated'];
 const CODE = /^DP-[0-9A-F]{8}$/;
+// Named campaign codes (doorpass-ticketing#392): VIP, SPRING-26, etc. Format only; the backend checks existence, status and cap.
+const CAMPAIGN = /^[A-Z0-9][A-Z0-9_-]{1,31}$/;
 const STORE_KEY = 'doorpass-signup-v1';
 const DEMO_URL = '/demo/';
+const UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign'];
 // Terms/Privacy consent (Gabriel, Dec 9, 2026): required on step 1, unchecked by default. Bump TERMS_VERSION when the Terms or Privacy Policy change.
 const TERMS_VERSION = '2026-12-16';
 const CONSENT_ERROR = 'Agree to the Terms of Service and Privacy Policy to continue.';
-const KEEP = ['step', 'name', 'email', 'venue', 'plan', 'code', 'consent_terms', 'consent_at', 'venue_type', 'capacity', 'tz', 'event_name', 'event_date', 'submitted', 'setup', 'upgraded', 'ended'];
+const KEEP = ['step', 'name', 'email', 'phone', 'venue', 'plan', 'code', 'utm_source', 'utm_medium', 'utm_campaign', 'consent_terms', 'consent_at', 'venue_type', 'capacity', 'tz', 'event_name', 'event_date', 'submitted', 'setup', 'upgraded', 'ended'];
 // The one-time setup token from confirming the email (link or 6-digit code). It proves the email, so it lets a visitor
 // who opened the link on another phone or laptop go straight to the venue step. Kept only in this tab (sessionStorage).
 const SETUP_TOKEN = /^[0-9a-f]{64}$/;
@@ -21,12 +24,27 @@ const CONFIRM_MESSAGES = {
   invalid: 'That confirm link did not work. Check you opened the whole link, or sign up again.',
 };
 
+// Trim + uppercase, then keep a DP-XXXXXXXX code or a campaign name. Anything else is dropped.
+function normalizeCode(raw) {
+  const c = String(raw == null ? '' : raw).trim().toUpperCase();
+  return CODE.test(c) || CAMPAIGN.test(c) ? c : '';
+}
+
 function codeFromQuery(search) {
-  const c = String(new URLSearchParams(search || '').get('code') || '').trim().toUpperCase();
-  return CODE.test(c) ? c : '';
+  return normalizeCode(new URLSearchParams(search || '').get('code'));
 }
 
 const clean = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n || 100);
+
+function utmFromSearch(search) {
+  const q = new URLSearchParams(search || '');
+  const out = {};
+  for (const f of UTM_FIELDS) {
+    const v = clean(q.get(f), 100);
+    if (v) out[f] = v;
+  }
+  return out;
+}
 
 // Same rules as n8n basic-signup.js, so the visitor sees the error before sending.
 function validateDetails(d) {
@@ -49,7 +67,8 @@ function validatePlan(d) {
 function routePlan(plan, code) {
   if (plan === 'dedicated') return { redirect: DEMO_URL + '?plan=dedicated&from=start' };
   if (plan !== 'basic' && plan !== 'hosted') return { error: 'Choose a plan.' };
-  return { submit: true, code: CODE.test(code || '') ? code : '', hostedLater: plan === 'hosted' && !CODE.test(code || '') };
+  const c = normalizeCode(code);
+  return { submit: true, code: c, hostedLater: plan === 'hosted' && !c };
 }
 
 // Consent fields sent with every backend call, so n8n can store what was agreed and when.
@@ -114,7 +133,17 @@ function loadState(storage, search) {
   if (PLANS.includes(qp) && !out.plan) out.plan = qp;
   const q = codeFromQuery(search);
   if (q) out.code = q;
-  if (out.code && !CODE.test(out.code)) delete out.code;
+  if (out.code) {
+    const n = normalizeCode(out.code);
+    if (n) out.code = n; else delete out.code;
+  }
+  if (out.phone) out.phone = clean(out.phone, 30);
+  if (!out.phone) delete out.phone;
+  const fromUrl = utmFromSearch(search);
+  for (const f of UTM_FIELDS) {
+    const v = fromUrl[f] || clean(out[f], 100);
+    if (v) out[f] = v; else delete out[f];
+  }
   if (out.setup && !SETUP_TOKEN.test(out.setup)) delete out.setup;
   if (out.ended && !Object.prototype.hasOwnProperty.call(ENDED, out.ended)) delete out.ended;
   const land = landing(search);
@@ -129,7 +158,7 @@ function saveState(storage, s) {
   try { storage && storage.setItem(STORE_KEY, JSON.stringify(out)); } catch (e) { /* private mode: keep going */ }
 }
 
-if (typeof module !== 'undefined') module.exports = { ENDED, doneView, TERMS_VERSION, CONSENT_ERROR, CONFIRM_MESSAGES, consentFields, STEPS, STEP_LABELS, PLANS, STORE_KEY, DEMO_URL, codeFromQuery, validateDetails, validatePlan, validateEvent, routePlan, allowedStep, landing, loadState, saveState };
+if (typeof module !== 'undefined') module.exports = { ENDED, doneView, TERMS_VERSION, CONSENT_ERROR, CONFIRM_MESSAGES, consentFields, STEPS, STEP_LABELS, PLANS, STORE_KEY, DEMO_URL, UTM_FIELDS, normalizeCode, codeFromQuery, utmFromSearch, validateDetails, validatePlan, validateEvent, routePlan, allowedStep, landing, loadState, saveState };
 
 if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
   const root = document.getElementById('signup-flow');
@@ -215,7 +244,7 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
     for (const input of $$('[data-field]', section)) {
       if (input.type === 'radio') { if (input.checked) state[input.dataset.field] = input.value; }
       else if (input.type === 'checkbox') state[input.dataset.field] = input.checked ? 'yes' : '';
-      else state[input.dataset.field] = clean(input.value, 200);
+      else state[input.dataset.field] = clean(input.value, input.dataset.field === 'phone' ? 30 : 200);
     }
   }
 
@@ -263,8 +292,9 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
     const hp = $('[name="website"]', section);
     if (!state.tz && window.Intl) state.tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     const res = await api.submitSignup({
-      name: state.name, venue: state.venue, email: state.email, agree: 'yes', code: route.code, plan: state.plan, ...consentFields(state),
+      name: state.name, venue: state.venue, email: state.email, phone: state.phone || '', agree: 'yes', code: route.code, plan: state.plan, ...consentFields(state),
       tz: state.tz || '', website: hp ? hp.value : '',
+      utm_source: state.utm_source || '', utm_medium: state.utm_medium || '', utm_campaign: state.utm_campaign || '',
     });
     button.disabled = false;
     if (!res.ok) { status(section, res.error, true); return; }
@@ -291,7 +321,7 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
   $('[data-resend]').addEventListener('click', async () => {
     const section = $('[data-step="email"]');
     status(section, 'Sending a new email...');
-    const res = await api.submitSignup({ name: state.name, venue: state.venue, email: state.email, agree: 'yes', code: state.code || '', plan: state.plan, tz: state.tz || '', ...consentFields(state) });
+    const res = await api.submitSignup({ name: state.name, venue: state.venue, email: state.email, phone: state.phone || '', agree: 'yes', code: state.code || '', plan: state.plan, tz: state.tz || '', utm_source: state.utm_source || '', utm_medium: state.utm_medium || '', utm_campaign: state.utm_campaign || '', ...consentFields(state) });
     status(section, res.ok ? 'Sent. Check your inbox and spam folder.' : res.error, !res.ok);
   });
 
