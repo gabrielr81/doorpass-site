@@ -2,7 +2,11 @@
 // Backend calls go through window.DoorPassSignupAdapter (public/js/signup-adapter.js) and nowhere else.
 const STEPS = ['details', 'plan', 'email', 'venue', 'event', 'payouts', 'done'];
 const STEP_LABELS = { details: 'Details', plan: 'Plan', email: 'Confirm email', venue: 'Venue', event: 'First event', payouts: 'Payouts', done: 'Done' };
-const PLANS = ['basic', 'hosted', 'dedicated'];
+const PLANS = ['free_upfront', 'monthly'];
+const PLAN_ALIAS = { basic: 'free_upfront', hosted: 'monthly', free_upfront: 'free_upfront', monthly: 'monthly' };
+function normalizePlan(plan) {
+  return PLAN_ALIAS[String(plan == null ? '' : plan)] || '';
+}
 const CODE = /^DP-[0-9A-F]{8}$/;
 // Named campaign codes (doorpass-ticketing#392): VIP, SPRING-26, etc. Format only; the backend checks existence, status and cap.
 const CAMPAIGN = /^[A-Z0-9][A-Z0-9_-]{1,31}$/;
@@ -10,7 +14,7 @@ const STORE_KEY = 'doorpass-signup-v1';
 const DEMO_URL = '/demo/';
 const UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign'];
 // Terms/Privacy consent (Gabriel, Dec 9, 2026): required on step 1, unchecked by default. Bump TERMS_VERSION when the Terms or Privacy Policy change.
-const TERMS_VERSION = '2026-12-16';
+const TERMS_VERSION = '2026-12-24';
 const CONSENT_ERROR = 'Agree to the Terms of Service and Privacy Policy to continue.';
 const KEEP = ['step', 'name', 'email', 'phone', 'venue', 'plan', 'code', 'utm_source', 'utm_medium', 'utm_campaign', 'consent_terms', 'consent_at', 'venue_type', 'capacity', 'tz', 'event_name', 'event_date', 'submitted', 'setup', 'upgraded', 'ended'];
 // The one-time setup token from confirming the email (link or 6-digit code). It proves the email, so it lets a visitor
@@ -58,17 +62,17 @@ function validateDetails(d) {
 
 function validatePlan(d) {
   const errors = {};
-  if (!PLANS.includes(d && d.plan)) errors.plan = 'Choose a plan.';
+  if (!PLANS.includes(normalizePlan(d && d.plan))) errors.plan = 'Choose a plan.';
   return errors;
 }
 
-// What choosing a plan does. Dedicated never signs up online: it goes to the demo request.
-// Basic and Hosted both create a free Basic venue now (payment is never up front); a trial code rides along.
+// What choosing a plan does. Both v1 tiers create the venue now (Monthly billing is the last setup step).
+// A trial or campaign code rides along. Old ?plan=basic / ?plan=hosted links map onto the v1 names.
 function routePlan(plan, code) {
-  if (plan === 'dedicated') return { redirect: DEMO_URL + '?plan=dedicated&from=start' };
-  if (plan !== 'basic' && plan !== 'hosted') return { error: 'Choose a plan.' };
+  const p = normalizePlan(plan);
+  if (!PLANS.includes(p)) return { error: 'Choose a plan.' };
   const c = normalizeCode(code);
-  return { submit: true, code: c, hostedLater: plan === 'hosted' && !c };
+  return { submit: true, code: c, hostedLater: p === 'monthly' && !c, plan: p };
 }
 
 // Consent fields sent with every backend call, so n8n can store what was agreed and when.
@@ -129,8 +133,12 @@ function loadState(storage, search) {
   try { s = JSON.parse((storage && storage.getItem(STORE_KEY)) || '{}') || {}; } catch (e) { s = {}; }
   const out = {};
   for (const k of KEEP) if (s[k] != null) out[k] = typeof s[k] === 'string' ? s[k].slice(0, 200) : s[k];
-  const qp = String(new URLSearchParams(search || '').get('plan') || '');
+  const qp = normalizePlan(new URLSearchParams(search || '').get('plan'));
   if (PLANS.includes(qp) && !out.plan) out.plan = qp;
+  if (out.plan) {
+    const n = normalizePlan(out.plan);
+    if (n) out.plan = n; else delete out.plan;
+  }
   const q = codeFromQuery(search);
   if (q) out.code = q;
   if (out.code) {
@@ -158,7 +166,7 @@ function saveState(storage, s) {
   try { storage && storage.setItem(STORE_KEY, JSON.stringify(out)); } catch (e) { /* private mode: keep going */ }
 }
 
-if (typeof module !== 'undefined') module.exports = { ENDED, doneView, TERMS_VERSION, CONSENT_ERROR, CONFIRM_MESSAGES, consentFields, STEPS, STEP_LABELS, PLANS, STORE_KEY, DEMO_URL, UTM_FIELDS, normalizeCode, codeFromQuery, utmFromSearch, validateDetails, validatePlan, validateEvent, routePlan, allowedStep, landing, loadState, saveState };
+if (typeof module !== 'undefined') module.exports = { ENDED, doneView, TERMS_VERSION, CONSENT_ERROR, CONFIRM_MESSAGES, consentFields, STEPS, STEP_LABELS, PLANS, PLAN_ALIAS, normalizePlan, STORE_KEY, DEMO_URL, UTM_FIELDS, normalizeCode, codeFromQuery, utmFromSearch, validateDetails, validatePlan, validateEvent, routePlan, allowedStep, landing, loadState, saveState };
 
 if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
   const root = document.getElementById('signup-flow');
@@ -210,8 +218,8 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
     const sent = $('[data-done-sent]'); if (sent) sent.hidden = !view.email;
     const lead = $('[data-done-lead]'); if (lead) { lead.textContent = view.lead; lead.hidden = !view.lead; }
     const done = $('[data-done-note]');
-    if (done) done.textContent = state.upgraded ? 'Hosted is on: $99 a month, no DoorPass fee on tickets. Your receipt is on its way.' : '';
-    const later = $('#hosted-later'); if (later) later.hidden = state.plan !== 'hosted' || Boolean(state.code);
+    if (done) done.textContent = state.upgraded ? 'Monthly is on: $249 a month, no DoorPass fee on tickets. Your receipt is on its way.' : '';
+    const later = $('#hosted-later'); if (later) later.hidden = state.plan !== 'monthly' || Boolean(state.code);
   }
 
   // Umami: signup-step-<n> each time the visitor moves forward to a new step, signup-complete on the last screen.
@@ -285,7 +293,8 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
     read(section);
     if (!setErrors(section, validatePlan(state))) return;
     const route = routePlan(state.plan, state.code);
-    if (route.redirect) { if (window.DoorPassAnalytics) window.DoorPassAnalytics.track('signup-step-2', 'dedicated'); saveState(store, state); location.assign(route.redirect); return; }
+    if (route.error) { setErrors(section, { plan: route.error }); return; }
+    state.plan = route.plan;
     const button = $('button[type="submit"]', section);
     button.disabled = true;
     status(section, 'Creating your venue...');
@@ -394,7 +403,7 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
   $('[data-step="payouts"] form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const section = $('[data-step="payouts"]');
-    if (state.plan === 'hosted' && !state.code && state.setup && !state.upgraded) {
+    if (state.plan === 'monthly' && !state.code && state.setup && !state.upgraded) {
       const button = $('button[type="submit"]', section);
       button.disabled = true;
       status(section, 'Taking you to secure payment...');
@@ -411,17 +420,17 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
 
   if (land.confirm) notice(CONFIRM_MESSAGES[land.confirm]);
   if (land.upgraded) { state.upgraded = true; state.step = 'done'; }
-  // Cancelled Hosted checkout: carry on as Basic, so Finish does not send them back to checkout.
-  if (land.upgradeCancelled && state.plan === 'hosted') state.plan = 'basic';
+  // Cancelled Monthly checkout: carry on as Free Upfront, so Finish does not send them back to checkout.
+  if (land.upgradeCancelled && state.plan === 'monthly') state.plan = 'free_upfront';
   show(state.step, false);
-  if (land.upgradeCancelled && state.step === 'payouts') status($('[data-step="payouts"]'), 'Hosted billing was not started. You are on free Basic; finish now, or switch to Hosted later from your venue.');
+  if (land.upgradeCancelled && state.step === 'payouts') status($('[data-step="payouts"]'), 'Monthly billing was not started. You are on Free Upfront; finish now, or switch to Monthly later from your venue.');
   // Back from the email link: fill in who this is (the link may have been opened on another device) and check the link.
   if (land.setup) {
     api.resumeSetup(state.setup).then((r) => {
       if (!r.ok) { delete state.setup; saveState(store, state); if (r.expired) setupEnded(r); else notice(r.error); return; }
       if (r.email) state.email = r.email;
       if (r.venue) state.venue = r.venue;
-      if (!state.plan) state.plan = r.plan_wanted;
+      if (!state.plan) state.plan = normalizePlan(r.plan_wanted) || 'free_upfront';
       if (r.state === 'failed') { setupEnded({ failed: true }); return; }
       saveState(store, state);
       fill();

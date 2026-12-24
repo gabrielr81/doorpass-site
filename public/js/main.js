@@ -3,7 +3,7 @@
 const FIELDS = ['name', 'venue', 'email', 'phone', 'venue_type', 'capacity', 'plan'];
 // Terms/Privacy consent (Gabriel, Dec 9, 2026). Bump TERMS_VERSION when the Terms or Privacy Policy change.
 const CONSENT_FIELDS = ['consent_terms', 'consent_at', 'terms_version'];
-const TERMS_VERSION = '2026-12-16';
+const TERMS_VERSION = '2026-12-24';
 const CONSENT_ERROR = 'Agree to the Terms of Service and Privacy Policy to continue.';
 const MAX = 200;
 // Where a request came from (#292): /demo/ sends source "demo", "demo-dedicated" (?plan=dedicated) or "demo-<from>"

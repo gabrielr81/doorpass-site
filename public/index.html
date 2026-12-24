@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DoorPass: QR Event Ticketing and Door Check-In for Venues</title>
-<meta name="description" content="Ticketing and door check-in for venues, clubs and promoters. Pay per ticket with Basic or go flat $99 a month on Hosted. Your own Stripe. Scan with any phone.">
+<meta name="description" content="Ticketing and door check-in for venues, clubs and promoters. Start free at 3.5% + $1 per ticket, or go Monthly at $249. Your own Stripe. Scan with any phone.">
 <meta name="theme-color" content="#0A1128">
 <meta property="og:title" content="DoorPass: event tickets and door check-in that run in the browser">
 <meta property="og:description" content="QR tickets, phone-camera door check-in that works offline, and your own copy of your data.">
@@ -67,7 +67,7 @@
    "applicationCategory": "BusinessApplication",
    "applicationSubCategory": "Event ticketing and door check-in",
    "operatingSystem": "Web browser on any modern phone, tablet or laptop",
-   "description": "Send QR tickets by email, scan guests in with a phone camera even when the Wi-Fi drops, and keep your guest list in your own copy of DoorPass. Hosted for venues up to 500 capacity at a flat $99 a month with no per-ticket fees, or on a dedicated server. Basic is 3% + $0.99 per paid ticket, and a trial code covers one event with no DoorPass fee.",
+   "description": "Send QR tickets by email, scan guests in with a phone camera even when the Wi-Fi drops, and keep your guest list in your own copy of DoorPass. Free Upfront is $0 a month and 3.5% + $1 per paid ticket. Monthly is a flat $249 a month with no DoorPass fee on tickets. A trial code covers one event with no DoorPass fee.",
    "featureList": [
     "QR tickets by email",
     "Camera scanning in the browser, no app",
@@ -103,7 +103,7 @@
      "name": "How is DoorPass different from Ticketmaster or Eventbrite?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Ticketmaster and Eventbrite are ticket marketplaces: guests buy through the platform's own site and account, often with service fees added at checkout. DoorPass is a ticketing and door system you run as your own venue, on a plan you choose: pay per ticket with Basic, or a flat monthly price with no per-ticket fees on Hosted and Dedicated. Guests buy from you, your staff scan them with phones you already have, and your guest list stays in your own copy that you can export any time."
+      "text": "Ticketmaster and Eventbrite are ticket marketplaces: guests buy through the platform's own site and account, often with service fees added at checkout. DoorPass is a ticketing and door system you run as your own venue, on a plan you choose: Free Upfront at 3.5% + $1 per paid ticket, or Monthly at $249 a month with no DoorPass fee on tickets. Guests buy from you, your staff scan them with phones you already have, and your guest list stays in your own copy that you can export any time."
      }
     },
     {
@@ -111,7 +111,7 @@
      "name": "Does DoorPass take a cut of ticket sales?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "It depends on the plan. Hosted and Dedicated charge a flat monthly price with no per-ticket fees. Basic charges the guest a DoorPass fee of 3% + $0.99 per paid ticket, shown in the ticket price. On every plan, paid tickets go through your own Stripe account and Stripe's own card processing fees still apply."
+      "text": "It depends on the plan. Monthly is $249 a month with no DoorPass fee on tickets, so you can keep charging buyers a service fee and keep it. Free Upfront charges 3.5% + $1 per paid ticket, shown in the ticket price. On every plan, paid tickets go through your own Stripe account and Stripe's own card processing fees still apply."
      }
     },
     {
@@ -143,15 +143,15 @@
      "name": "Can we use our own CRM?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Yes. DoorPass works fine without one. Hosted venues can connect their own Twenty CRM for free with an API key from Settings. Dedicated venues can have us set it up for a one-time $199."
+      "text": "Yes. DoorPass works fine without one. You can connect your own Twenty CRM with an API key from Settings."
      }
     },
     {
      "@type": "Question",
-     "name": "What are the Hosted plan limits?",
+     "name": "What is the difference between Free Upfront and Monthly?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Hosted is for venues up to 500 capacity running up to 10 events a month. Bigger venues, or venues running more events or several at once, move to Dedicated with no limits."
+      "text": "Free Upfront is $0 a month and 3.5% + $1 per paid ticket, so you can start with no monthly commitment. Monthly is $249 a month with no DoorPass fee on tickets. You can switch later."
      }
     },
     {
@@ -159,7 +159,7 @@
      "name": "What happens after we sign up?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Basic and Hosted venues sign up online in a few minutes: your details, your plan, confirm your email, then set up your venue. For Dedicated, we call you within the next business day to plan your server and launch together."
+      "text": "Choose Free Upfront or Monthly, confirm your email, then set up your venue. A trial code still covers one event with no DoorPass fee."
      }
     }
    ]
@@ -187,7 +187,7 @@
         <a class="btn btn-primary" href="/start/" data-umami-event="get-started">Get started</a>
         <a class="btn btn-ghost" href="https://demo.doorpass.vip">See the live demo</a>
       </div>
-      <p class="fine">Basic is 3% + $0.99 per paid ticket. Hosted is a flat $99 a month with no per-ticket fees. Works offline at the door.</p>
+      <p class="fine">Free Upfront is 3.5% + $1 per paid ticket. Monthly is a flat $249 a month with no per-ticket fees. Works offline at the door.</p>
     </div>
     <div class="hero-art">
       <picture class="layer">
@@ -300,51 +300,58 @@
 <section id="pricing" class="section section-navy">
   <div class="wrap">
     <p class="eyebrow">Pricing that stays out of your way</p>
-    <h2>Pick the plan that fits your venue</h2>
+    <h2>Start free, or keep the ticket fee</h2>
     <p class="section-lead">DoorPass never touches your money. Connect your own Stripe and every ticket sale goes straight to your account, with no hardware to buy.</p>
     <div class="plans">
       <article class="plan reveal">
-        <h3>Basic</h3>
-        <p class="plan-for">For one venue running one event at a time.</p>
-        <p class="price"><span>3% + $0.99</span> per paid ticket</p>
+        <h3>Free Upfront</h3>
+        <p class="plan-for">Pay as you go. Zero-risk entry, with no monthly commitment.</p>
+        <p class="price"><span>$0</span> per month, then 3.5% + $1 per paid ticket</p>
         <ul>
-          <li>No monthly fee</li>
-          <li>The guest pays the fee, shown in the ticket price</li>
+          <li>Start immediately, with nothing due up front</li>
+          <li>The DoorPass amount is shown in the ticket price</li>
           <li>Free tickets cost nothing</li>
           <li>Payouts go straight to your bank</li>
         </ul>
-        <a class="btn btn-ghost" href="/start/?plan=basic" data-umami-event="get-started" data-umami-event-plan="basic">Get started</a>
+        <a class="btn btn-ghost" href="/start/?plan=free_upfront" data-umami-event="get-started" data-umami-event-plan="free_upfront">Get started</a>
       </article>
       <article class="plan plan-pop reveal">
-        <p class="plan-badge">Most popular</p>
-        <h3>Hosted</h3>
-        <p class="plan-for">For venues up to 500 capacity.</p>
-        <p class="price"><span>$99</span> per month, flat</p>
+        <p class="plan-badge">Keep the fee</p>
+        <h3>Monthly Subscription</h3>
+        <p class="plan-for">A flat monthly price, so the buyer fee can stay with you.</p>
+        <p class="price"><span>$249</span> per month, flat</p>
         <ul>
           <li>No per-ticket fees</li>
-          <li>Up to 10 events a month</li>
-          <li>Your own copy at yourvenue.doorpass.vip</li>
-          <li>Unlimited staff and door scanners</li>
-          <li>Your own Stripe and Twenty CRM, free</li>
+          <li>$0 DoorPass fee on each ticket</li>
+          <li>Keep charging buyers a normal service fee and keep it as profit</li>
+          <li>Your own Stripe, staff and door scanners</li>
         </ul>
-        <a class="btn btn-primary" href="/start/?plan=hosted" data-umami-event="get-started" data-umami-event-plan="hosted">Get started</a>
-      </article>
-      <article class="plan reveal">
-        <h3>Dedicated</h3>
-        <p class="plan-for">For venues over 500 capacity.</p>
-        <p class="price"><span>$499</span> per month + $1,500 one-time setup</p>
-        <ul>
-          <li>No per-ticket fees</li>
-          <li>Your own server, with unlimited events and staff</li>
-          <li>Several events at the same time</li>
-          <li>Twenty CRM set up for you, $199 one-time</li>
-          <li>We call you within the next business day to plan your launch</li>
-        </ul>
-        <a class="btn btn-ghost" href="/demo/?plan=dedicated" data-umami-event="book-demo" data-umami-event-plan="dedicated">Book a demo</a>
+        <a class="btn btn-primary" href="/start/?plan=monthly" data-umami-event="get-started" data-umami-event-plan="monthly">Get started</a>
       </article>
     </div>
-    <p class="plan-example"><strong>Example:</strong> 200 tickets at $25 is $5,000 in sales. On Basic the DoorPass fee is $348 (3% is $150, plus 200 &times; $0.99 is $198). On Hosted it is $99. Hosted costs less once you sell about 57 tickets a month at $25.</p>
-    <p class="plan-trial">Switching platforms? Ask about running your next event on Hosted with no DoorPass fee. <a href="/demo/" data-umami-event="book-demo">Book a demo</a></p>
+    <div class="calc" id="savings-calc">
+      <h3>See what you keep</h3>
+      <p class="calc-lead">Compare Free Upfront (3.5% + $1 per ticket) with Monthly at $249. Change the ticket price and how many tickets you sell.</p>
+      <div class="calc-fields">
+        <div class="field">
+          <label for="calc-price">Ticket price ($)</label>
+          <input id="calc-price" name="calc-price" type="number" inputmode="decimal" min="0" max="10000" step="0.01" value="80">
+        </div>
+        <div class="field">
+          <label for="calc-count">Tickets sold</label>
+          <input id="calc-count" name="calc-count" type="number" inputmode="numeric" min="0" max="1000000" step="1" value="200">
+        </div>
+      </div>
+      <dl class="calc-results">
+        <div><dt>Free Upfront</dt><dd data-calc-free>$760</dd></div>
+        <div><dt>Monthly</dt><dd data-calc-monthly>$249</dd></div>
+        <div><dt>You keep</dt><dd data-calc-save>$511</dd></div>
+      </dl>
+      <p class="calc-line" data-calc-line>Monthly keeps $511 more than Free Upfront at this volume.</p>
+      <p class="calc-break">Monthly costs less once you sell about <strong data-calc-break>66</strong> tickets at this price.</p>
+      <noscript><p class="fine">With JavaScript off: 200 tickets at $80 is $760 on Free Upfront versus $249 on Monthly. Monthly costs less from about 66 tickets at $80.</p></noscript>
+    </div>
+    <p class="plan-trial">Have a trial code? It still covers one event with no DoorPass fee. <a href="/start/?code=VIP" data-umami-event="get-started">Start with a code</a></p>
     <p class="fine">Prices in US dollars. Standard Stripe card processing fees apply on every plan.</p>
   </div>
 </section>
@@ -353,14 +360,14 @@
   <div class="wrap">
     <h2>Questions venues ask</h2>
     <details><summary>What is DoorPass?</summary><p>DoorPass is an event ticketing and door check-in system for venues, nightclubs, member clubs, promoters and local sports leagues. Guests get QR tickets by email, and door staff scan them with any phone or laptop camera in the browser, with no app to install. It keeps scanning offline, and each venue gets its own copy of its guest data.</p></details>
-    <details><summary>How is DoorPass different from Ticketmaster or Eventbrite?</summary><p>Ticketmaster and Eventbrite are ticket marketplaces: guests buy through the platform's own site and account, often with service fees added at checkout. DoorPass is a ticketing and door system you run as your own venue, on a plan you choose: pay per ticket with Basic, or a flat monthly price with no per-ticket fees on Hosted and Dedicated. Guests buy from you, your staff scan them with phones you already have, and your guest list stays in your own copy that you can export any time.</p></details>
-    <details><summary>Does DoorPass take a cut of ticket sales?</summary><p>It depends on the plan. Hosted and Dedicated charge a flat monthly price with no per-ticket fees. Basic charges the guest a DoorPass fee of 3% + $0.99 per paid ticket, shown in the ticket price. On every plan, paid tickets go through your own Stripe account and Stripe's own card processing fees still apply.</p></details>
+    <details><summary>How is DoorPass different from Ticketmaster or Eventbrite?</summary><p>Ticketmaster and Eventbrite are ticket marketplaces: guests buy through the platform's own site and account, often with service fees added at checkout. DoorPass is a ticketing and door system you run as your own venue, on a plan you choose: Free Upfront at 3.5% + $1 per paid ticket, or Monthly at $249 a month with no DoorPass fee on tickets. Guests buy from you, your staff scan them with phones you already have, and your guest list stays in your own copy that you can export any time.</p></details>
+    <details><summary>Does DoorPass take a cut of ticket sales?</summary><p>It depends on the plan. Monthly is $249 a month with no DoorPass fee on tickets, so you can keep charging buyers a service fee and keep it. Free Upfront charges 3.5% + $1 per paid ticket, shown in the ticket price. On every plan, paid tickets go through your own Stripe account and Stripe's own card processing fees still apply.</p></details>
     <details><summary>What equipment do we need at the door?</summary><p>A phone or laptop with a camera and a browser for each scanner. A travel router or phone hotspot as a backup connection is a good idea, but offline mode covers short drops.</p></details>
     <details><summary>What happens if the internet goes down during doors?</summary><p>Open the scanner on Wi-Fi before doors. It then keeps scanning offline and syncs when the connection is back.</p></details>
     <details><summary>Who owns our guest data?</summary><p>You do. Each venue has its own isolated copy. We don't sell or share it, you can export it any time, and we delete it when you leave.</p></details>
-    <details><summary>Can we use our own CRM?</summary><p>Yes. DoorPass works fine without one. Hosted venues can connect their own Twenty CRM for free with an API key from Settings. Dedicated venues can have us set it up for a one-time $199.</p></details>
-    <details><summary>What are the Hosted plan limits?</summary><p>Hosted is for venues up to 500 capacity running up to 10 events a month. Bigger venues, or venues running more events or several at once, move to Dedicated with no limits.</p></details>
-    <details><summary>What happens after we sign up?</summary><p>Basic and Hosted venues sign up online in a few minutes: your details, your plan, confirm your email, then set up your venue. For Dedicated, we call you within the next business day to plan your server and launch together.</p></details>
+    <details><summary>Can we use our own CRM?</summary><p>Yes. DoorPass works fine without one. You can connect your own Twenty CRM with an API key from Settings.</p></details>
+    <details><summary>What is the difference between Free Upfront and Monthly?</summary><p>Free Upfront is $0 a month and 3.5% + $1 per paid ticket, so you can start with no monthly commitment. Monthly is $249 a month with no DoorPass fee on tickets. You can switch later.</p></details>
+    <details><summary>What happens after we sign up?</summary><p>Choose Free Upfront or Monthly, confirm your email, then set up your venue. A trial code still covers one event with no DoorPass fee.</p></details>
   </div>
 </section>
 
@@ -383,5 +390,6 @@
 <script src="/js/reveal.js" defer></script>
 <script src="/js/hero-sound.js" defer></script>
 <script src="/js/hero-venues.js" defer></script>
+<script src="/js/pricing-calc.js" defer></script>
 </body>
 </html>

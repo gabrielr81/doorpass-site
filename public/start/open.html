@@ -45,16 +45,15 @@
 <section data-step="plan" class="signup-card" aria-labelledby="h-plan" hidden>
   <h2 id="h-plan" tabindex="-1">Choose your plan</h2>
   <p class="signup-sub">You can change plans later. Nothing is charged today.</p>
-  <p id="code-note" class="code-note" hidden>Trial code <strong id="code-value"></strong> applied: your next event runs with Hosted features and no DoorPass fee.</p>
+  <p id="code-note" class="code-note" hidden>Trial code <strong id="code-value"></strong> applied: your next event runs with no DoorPass fee.</p>
   <form novalidate>
     <fieldset class="plan-pick" aria-describedby="err-plan">
       <legend class="sr">Plan</legend>
-      <label class="pick"><input type="radio" name="plan" value="basic" data-field="plan"><span class="pick-body"><span class="pick-name">Basic</span><span class="pick-price">3% + $0.99 per paid ticket</span><span class="pick-for">No monthly fee. One venue, one event at a time.</span></span></label>
-      <label class="pick pick-pop"><input type="radio" name="plan" value="hosted" data-field="plan"><span class="pick-body"><span class="pick-name">Hosted <span class="pick-badge">Most popular</span></span><span class="pick-price">$99 a month, flat</span><span class="pick-for">No per-ticket fees. Up to 500 capacity and 10 events a month.</span></span></label>
-      <label class="pick"><input type="radio" name="plan" value="dedicated" data-field="plan"><span class="pick-body"><span class="pick-name">Dedicated</span><span class="pick-price">$499 a month + $1,500 setup</span><span class="pick-for">Over 500 capacity. We set it up with you on a call.</span></span></label>
+      <label class="pick"><input type="radio" name="plan" value="free_upfront" data-field="plan"><span class="pick-body"><span class="pick-name">Free Upfront</span><span class="pick-price">$0 a month, then 3.5% + $1 per paid ticket</span><span class="pick-for">Pay as you go. Start immediately, with no monthly commitment.</span></span></label>
+      <label class="pick pick-pop"><input type="radio" name="plan" value="monthly" data-field="plan"><span class="pick-body"><span class="pick-name">Monthly Subscription <span class="pick-badge">Keep the fee</span></span><span class="pick-price">$249 a month, flat</span><span class="pick-for">No per-ticket fees. Keep charging buyers a service fee and keep it.</span></span></label>
     </fieldset>
     <p class="field-error" id="err-plan" data-error="plan" hidden></p>
-    <p id="hosted-later" class="signup-sub" hidden>You start free today. Hosted billing is the last step of setup, after your venue is ready.</p>
+    <p id="hosted-later" class="signup-sub" hidden>You start with no card today. Monthly billing is the last step of setup, after your venue is ready.</p>
     <div class="hp" aria-hidden="true"><label for="su-website">Leave this field empty</label><input id="su-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
     <p class="form-status" data-status role="status" aria-live="polite"></p>
     <div class="signup-actions"><button class="btn btn-ghost" type="button" data-back="details">Back</button><button class="btn btn-primary" type="submit">Continue</button></div>

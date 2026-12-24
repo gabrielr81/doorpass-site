@@ -5,14 +5,14 @@
 ## Key facts
 - Web only: runs in the browser on any modern phone, tablet or laptop. No app to install.
 - Door scanning keeps working offline and syncs when the connection returns.
-- Plans: Basic (3% + $0.99 per paid ticket), Trial (one event with no DoorPass fee, by trial code), Hosted ($99/month, venues up to 500 capacity), Dedicated ($499/month + $1,500 setup, own server, bigger venues).
+- Plans: Free Upfront ($0/month, 3.5% + $1 per paid ticket), Monthly Subscription ($249/month, no DoorPass fee on tickets), Trial (one event with no DoorPass fee, by trial code).
 - Features: QR tickets by email, group orders (one buyer, many tickets), member photo check-in, perks and extras redeemed at the door, staff roles with masked guest details, guest list export, backups, optional Twenty CRM connection.
 - Data: the venue's own isolated copy; DoorPass doesn't sell or share it; export any time; deleted when the venue leaves.
-- Payments: venues connect their own Stripe account; money goes straight to the venue; DoorPass takes no per-ticket fees on Hosted and Dedicated; Basic is 3% + $0.99 per paid ticket. Paid tickets go through your own Stripe account, so the money goes straight to you, with no per-ticket fees from DoorPass on Hosted and Dedicated.
+- Payments: venues connect their own Stripe account; money goes straight to the venue; Monthly has no DoorPass fee on tickets; Free Upfront is 3.5% + $1 per paid ticket.
 - Versus Ticketmaster or Eventbrite: those are ticket marketplaces where guests buy through the platform's site and account. DoorPass is a ticketing and door system the venue runs as its own, on a plan the venue chooses, and the guest list stays with the venue.
 
 ## Links
-- [Home and FAQ](https://doorpass.vip/): what DoorPass does, how it works, Hosted vs Dedicated, pricing, FAQ
+- [Home and FAQ](https://doorpass.vip/): what DoorPass does, how it works, Free Upfront vs Monthly, pricing, FAQ
 - [Ticketing for small venues](https://doorpass.vip/small-venue-ticketing/): nightclubs, bars, member clubs, promoters up to 500 capacity
 - [DoorPass vs Ticketmaster](https://doorpass.vip/ticketmaster-alternative/): Ticketmaster alternative for small venues
 - [DoorPass vs Posh](https://doorpass.vip/posh-alternative/): Posh alternative for clubs and small venues
