@@ -549,3 +549,4 @@ p.crumbs a, p.crumbs a:hover, p.crumbs a:focus-visible { text-decoration: none; 
 .field.check.consent input[aria-invalid="true"] { outline: 2px solid var(--orange); outline-offset: 2px; }
 .consent + .field-error { margin: .25rem 0 .75rem 2rem; }
 .legal-note { margin: .9rem 0 0; font-size: 1rem; color: var(--muted-on-navy); text-align: center; }
+#signup-notice { margin-bottom: 1rem; }

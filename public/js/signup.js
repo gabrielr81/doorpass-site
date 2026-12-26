@@ -80,8 +80,9 @@ function consentFields(s, now) {
 // The last screen. Normally "You're all set". When the setup link has expired or the venue is being finished by
 // hand, the page must not say "all set" (Launch week #14 item 2: an expired link opened on a phone showed "You're
 // all set" with no email, and the real message sat off screen at the top). Our own words, never the server's.
+const LINK_EXPIRED = 'That setup link has expired. Sign up again, or use the sign-in link we emailed you if you already finished.';
 const ENDED = {
-  expired: { heading: 'This setup link has expired', lead: 'Your venue is ready. Open the sign-in link we emailed you and finish setup from there.', label: 'Link expired' },
+  expired: { heading: 'This setup link has expired', lead: 'If you already confirmed your email, open the sign-in link we emailed you and finish setup from there.', label: 'Link expired' },
   manual: { heading: "We're finishing your setup", lead: 'We will email your sign-in link within 2 days. Nothing else to do here.', label: 'Almost there' },
 };
 function doneView(s) {
@@ -158,7 +159,7 @@ function saveState(storage, s) {
   try { storage && storage.setItem(STORE_KEY, JSON.stringify(out)); } catch (e) { /* private mode: keep going */ }
 }
 
-if (typeof module !== 'undefined') module.exports = { ENDED, doneView, TERMS_VERSION, CONSENT_ERROR, CONFIRM_MESSAGES, consentFields, STEPS, STEP_LABELS, PLANS, STORE_KEY, DEMO_URL, UTM_FIELDS, normalizeCode, codeFromQuery, utmFromSearch, validateDetails, validatePlan, validateEvent, routePlan, allowedStep, landing, loadState, saveState };
+if (typeof module !== 'undefined') module.exports = { ENDED, LINK_EXPIRED, doneView, TERMS_VERSION, CONSENT_ERROR, CONFIRM_MESSAGES, consentFields, STEPS, STEP_LABELS, PLANS, STORE_KEY, DEMO_URL, UTM_FIELDS, normalizeCode, codeFromQuery, utmFromSearch, validateDetails, validatePlan, validateEvent, routePlan, allowedStep, landing, loadState, saveState };
 
 if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
   const root = document.getElementById('signup-flow');
@@ -353,6 +354,14 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
     show('done');
   }
 
+  // The link itself is dead (expired, or never one of ours): back to the first step with a way forward for both a new
+  // visitor and someone who already finished. Never the done screen, which would tell a stranger they have a venue (#55).
+  function startAgain() {
+    delete state.setup; delete state.submitted;
+    show(STEPS[0], false);
+    notice(LINK_EXPIRED);
+  }
+
   // The venue and first-event answers are saved into the new venue here, before payouts, so "Set up payouts" can leave
   // the page without losing them.
   $('[data-step="event"] form').addEventListener('submit', async (e) => {
@@ -418,7 +427,7 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
   // Back from the email link: fill in who this is (the link may have been opened on another device) and check the link.
   if (land.setup) {
     api.resumeSetup(state.setup).then((r) => {
-      if (!r.ok) { delete state.setup; saveState(store, state); if (r.expired) setupEnded(r); else notice(r.error); return; }
+      if (!r.ok) { delete state.setup; if (r.expired) { startAgain(); return; } saveState(store, state); notice(r.error); return; }
       if (r.email) state.email = r.email;
       if (r.venue) state.venue = r.venue;
       if (!state.plan) state.plan = r.plan_wanted;

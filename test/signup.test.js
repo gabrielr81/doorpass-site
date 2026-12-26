@@ -310,6 +310,20 @@ test('done screen: an expired or hand-finished setup never says "You\'re all set
   assert.match(done, /data-done-lead hidden/);
 });
 
+// Site #55: a dead or made-up ?setup= link goes back to the first step, for new and returning visitors, never "done".
+test('a dead setup link starts again and never claims a venue is ready', () => {
+  assert.match(S.LINK_EXPIRED, /Sign up again/);
+  assert.match(S.LINK_EXPIRED, /sign-in link we emailed you if you already finished/);
+  const src = readSite('js/signup.js');
+  const resume = src.slice(src.indexOf('api.resumeSetup(state.setup)'));
+  assert.match(resume.slice(0, 300), /r\.expired\) \{ startAgain\(\); return; \}/);
+  const again = src.slice(src.indexOf('function startAgain'), src.indexOf('function startAgain') + 260);
+  assert.match(again, /delete state\.setup/);
+  assert.match(again, /show\(STEPS\[0\]/);
+  assert.doesNotMatch(again, /setupEnded|show\('done'\)/);
+  assert.doesNotMatch(src + readSite('js/signup-adapter.js'), /Your venue is ready/);
+});
+
 test('done screen: the ended flag is kept only with a known value and cleared by a fresh setup link', () => {
   assert.strictEqual(S.loadState(fakeStore({ ...consented, submitted: true, step: 'done', ended: 'expired' }), '').ended, 'expired');
   assert.strictEqual(S.loadState(fakeStore({ ...consented, ended: '<b>x</b>' }), '').ended, undefined);
