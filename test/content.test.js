@@ -88,7 +88,7 @@ test('terms and privacy exist, name the provider and an effective date; privacy 
   const terms = readSite('terms.html'); const privacy = readSite('privacy.html');
   for (const page of [terms, privacy]) {
     assert.match(page, /Revenue Copilot/);
-    assert.match(page, /Last updated:<\/strong> December 24, 2026 &middot; Version 2026-12-24/);
+    assert.match(page, /Last updated:<\/strong> December 26, 2026 &middot; Version 2026-12-26/);
     assert.doesNotMatch(page, /Draft, pending attorney review|\[Company legal name\]|\[State\]/);
   }
   assert.match(terms, /<h1>DoorPass Terms of Service<\/h1>/);

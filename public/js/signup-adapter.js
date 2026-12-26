@@ -21,7 +21,7 @@ const CONSENT_FIELDS = ['consent_terms', 'consent_at', 'terms_version'];
 // Attribution (doorpass-site#69): cleaned, max 100 chars. Harmless if an older backend ignores them.
 const SIGNUP_UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign'];
 const cleanField = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
-const ADAPTER_TERMS_VERSION = '2026-12-24';
+const ADAPTER_TERMS_VERSION = '2026-12-26';
 const TZS = ['America/Los_Angeles', 'America/Denver', 'America/Phoenix', 'America/Chicago', 'America/New_York', 'America/Anchorage', 'Pacific/Honolulu'];
 const VENUE_TYPES = ['nightclub', 'bar', 'music venue', 'sports', 'school', 'church', 'gym', 'club', 'promoter', 'festival', 'other'];
 const SIGNUP_FAIL = 'We could not send that. Your answers are still here. Try again, or email support@doorpass.vip.';

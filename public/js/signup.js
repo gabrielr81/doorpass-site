@@ -14,7 +14,7 @@ const STORE_KEY = 'doorpass-signup-v1';
 const DEMO_URL = '/demo/';
 const UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign'];
 // Terms/Privacy consent (Gabriel, Dec 9, 2026): required on step 1, unchecked by default. Bump TERMS_VERSION when the Terms or Privacy Policy change.
-const TERMS_VERSION = '2026-12-24';
+const TERMS_VERSION = '2026-12-26';
 const CONSENT_ERROR = 'Agree to the Terms of Service and Privacy Policy to continue.';
 const KEEP = ['step', 'name', 'email', 'phone', 'venue', 'plan', 'code', 'utm_source', 'utm_medium', 'utm_campaign', 'consent_terms', 'consent_at', 'venue_type', 'capacity', 'tz', 'event_name', 'event_date', 'submitted', 'setup', 'upgraded', 'ended'];
 // The one-time setup token from confirming the email (link or 6-digit code). It proves the email, so it lets a visitor
