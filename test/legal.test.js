@@ -21,7 +21,7 @@ test('privacy covers the required topics', () => {
 
 test('terms match pricing and cover Stripe Connect, auto-renewal and Arizona law', () => {
   const t = readSite('terms.html');
-  for (const s of ['3.5% + $1', 'guest pays this fee', '$249 per month', 'Stripe fees are separate', 'Stripe Connect', 'State of <strong>Arizona</strong>', 'renews automatically every month', 'cancel online at any time', 'Acceptable use', 'Limitation of liability', 'does not check a guest\'s age or identity', 'you are the business (or controller) and we are your service provider', 'one-time setup fee', 'we keep our fee', 'Cancellation, pausing and deletion']) assert.ok(t.includes(s), s);
+  for (const s of ['3.5% + $1', 'guest pays this fee', '$249 per month', 'Stripe fees are separate', 'Stripe Connect', 'State of <strong>Arizona</strong>', 'renews automatically every month', 'cancel online at any time', 'Acceptable use', 'Limitation of liability', 'does not check a guest\'s age or identity', 'you are the business (or controller) and we are your service provider', 'one-time $1,500 setup fee', 'we keep our fee', 'Cancellation, pausing and deletion']) assert.ok(t.includes(s), s);
 });
 
 // Per Gabriel, Dec 16, 2026: nobody is named except Revenue Copilot LLC, and no personal email address.
