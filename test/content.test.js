@@ -14,6 +14,7 @@ test('has all v2 sections', () => {
   for (const card of ['<h3>Free Upfront</h3>', '<h3>Monthly Subscription</h3>', '3.5% + $1', '$249', '$0', 'no DoorPass fee', 'Standard Stripe card processing', 'id="savings-calc"']) assert.ok(pricing.includes(card), card);
   const ded = pricing.slice(pricing.indexOf('<h3>Dedicated</h3>'), pricing.indexOf('</article>', pricing.indexOf('<h3>Dedicated</h3>')));
   assert.match(ded, /\$499/);
+  assert.match(ded, /one-time setup fee/);
   assert.match(ded, /href="\/demo\/\?plan=dedicated"[^>]*>Book a demo/);
   assert.doesNotMatch(ded, /\/start\//, 'Dedicated is booked by demo or sales only (Gabriel, Dec 26, 2026)');
   assert.match(pricing, /Extras like parking or merch: 1%/);
