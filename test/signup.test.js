@@ -195,9 +195,9 @@ test('setup calls: status, save (waits while the venue is set up), payouts and H
   for (const url of ['https://evil.example/', 'http://velvet.doorpass.vip/x', 'https://doorpass.vip.evil.example/', 'javascript:alert(1)']) {
     assert.strictEqual((await A.adapter.payoutsLink(H, fakeN8n({ ok: true, url }))).ok, false, url);
   }
-  assert.deepStrictEqual(await A.adapter.hostedUpgrade(H, fakeN8n({ ok: true, url: 'https://checkout.stripe.com/c/pay/cs_test_1' })), { ok: true, url: 'https://checkout.stripe.com/c/pay/cs_test_1' });
-  assert.strictEqual((await A.adapter.hostedUpgrade(H, fakeN8n({ ok: true, url: 'https://evil.example/' }))).ok, false);
-  assert.match((await A.adapter.hostedUpgrade(H, fakeN8n({ ok: false, error: 'This venue is already on Hosted.' }))).error, /already on Hosted/);
+  assert.deepStrictEqual(await A.adapter.hostedUpgrade(H, 'monthly', fakeN8n({ ok: true, url: 'https://checkout.stripe.com/c/pay/cs_test_1' })), { ok: true, url: 'https://checkout.stripe.com/c/pay/cs_test_1' });
+  assert.strictEqual((await A.adapter.hostedUpgrade(H, 'monthly', fakeN8n({ ok: true, url: 'https://evil.example/' }))).ok, false);
+  assert.match((await A.adapter.hostedUpgrade(H, 'monthly', fakeN8n({ ok: false, error: 'This venue is already on Hosted.' }))).error, /already on Hosted/);
 });
 
 test('arriving from the email: ?setup= goes to the venue step even on another device; other markers are understood', () => {
@@ -254,7 +254,7 @@ test('CTAs: Get started goes to /start/, Book a demo and Dedicated go to /demo/'
   for (const p of pages) {
     const s = fs.readFileSync(p, 'utf8');
     for (const m of s.matchAll(/<a [^>]*href="([^"]*)"[^>]*>(Get started|Book a demo)<\/a>/g)) {
-      const want = m[2] === 'Get started' ? /^\/start\/(\?(plan=(free_upfront|monthly)|code=VIP))?$/ : /^\/demo\/(\?(plan=dedicated|from=start-gate))?$/;
+      const want = m[2] === 'Get started' ? /^\/start\/(\?plan=(free_upfront|monthly))?$/ : /^\/demo\/(\?(plan=dedicated|from=start-gate))?$/;
       assert.match(m[1], want, `${path.relative(pub, p)}: ${m[0]}`);
     }
   }
@@ -360,4 +360,18 @@ test('after the last form, a waiting venue shows a "Check your email" screen, no
   assert.match(eventStep, /unwait\(section\);\s*status\(section, res\.error, true\)/);
   const showFn = js.slice(js.indexOf('function show('), js.indexOf('function read('));
   assert.match(showFn, /\[data-wait\]/, 'moving to any step hides the wait screen');
+});
+
+test('yearly billing: kept from the link, monthly unless yearly is chosen, and sent with the upgrade', async () => {
+  assert.strictEqual(S.loadState(fakeStore(), '?plan=monthly&billing=yearly').billing, 'yearly');
+  assert.strictEqual(S.loadState(fakeStore(), '?plan=monthly').billing, 'monthly');
+  assert.strictEqual(S.loadState(fakeStore({ billing: 'weekly' }), '').billing, 'monthly');
+  assert.strictEqual(S.loadState(fakeStore({ billing: 'yearly' }), '').billing, 'yearly');
+  for (const [pick, sent] of [['yearly', 'yearly'], ['monthly', 'monthly'], [undefined, 'monthly']]) {
+    let body = null;
+    const f = async (url, o) => { body = JSON.parse(o.body); return { ok: true, status: 200, json: async () => ({ ok: true, url: 'https://checkout.stripe.com/c/pay/cs_1' }) }; };
+    await A.adapter.hostedUpgrade('a'.repeat(64), pick, f);
+    assert.strictEqual(body.billing, sent);
+    assert.strictEqual(body.op, 'upgrade');
+  }
 });

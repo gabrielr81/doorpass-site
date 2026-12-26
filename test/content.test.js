@@ -141,3 +141,8 @@ test('crowd rigs are jointed and varied', () => {
   // size budget: at most 1.5x the v1 pair (113383 + 8001 bytes)
   assert.ok(Buffer.byteLength(html) + Buffer.byteLength(vcss) <= 182076, 'bundle too big');
 });
+
+test('no public trial code: codes come from our team (Gabriel, Dec 26, 2026)', () => {
+  assert.doesNotMatch(html, /code=VIP|Start with a code/);
+  assert.match(html, /Billed \$2,388 once a year\. You save \$600\./);
+});

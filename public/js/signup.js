@@ -16,7 +16,7 @@ const UTM_FIELDS = ['utm_source', 'utm_medium', 'utm_campaign'];
 // Terms/Privacy consent (Gabriel, Dec 9, 2026): required on step 1, unchecked by default. Bump TERMS_VERSION when the Terms or Privacy Policy change.
 const TERMS_VERSION = '2026-12-26';
 const CONSENT_ERROR = 'Agree to the Terms of Service and Privacy Policy to continue.';
-const KEEP = ['step', 'name', 'email', 'phone', 'venue', 'plan', 'code', 'utm_source', 'utm_medium', 'utm_campaign', 'consent_terms', 'consent_at', 'venue_type', 'capacity', 'tz', 'event_name', 'event_date', 'submitted', 'setup', 'upgraded', 'ended'];
+const KEEP = ['step', 'name', 'email', 'phone', 'venue', 'plan', 'billing', 'code', 'utm_source', 'utm_medium', 'utm_campaign', 'consent_terms', 'consent_at', 'venue_type', 'capacity', 'tz', 'event_name', 'event_date', 'submitted', 'setup', 'upgraded', 'ended'];
 // The one-time setup token from confirming the email (link or 6-digit code). It proves the email, so it lets a visitor
 // who opened the link on another phone or laptop go straight to the venue step. Kept only in this tab (sessionStorage).
 const SETUP_TOKEN = /^[0-9a-f]{64}$/;
@@ -140,6 +140,10 @@ function loadState(storage, search) {
     const n = normalizePlan(out.plan);
     if (n) out.plan = n; else delete out.plan;
   }
+  // How Monthly is paid (Gabriel, Dec 26, 2026): $249 a month, or $2,388 a year. Monthly unless yearly is chosen.
+  const qb = new URLSearchParams(search || '').get('billing');
+  if (qb === 'yearly' || qb === 'monthly') out.billing = qb;
+  if (out.billing !== 'yearly') out.billing = 'monthly';
   const q = codeFromQuery(search);
   if (q) out.code = q;
   if (out.code) {
@@ -219,8 +223,9 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
     const sent = $('[data-done-sent]'); if (sent) sent.hidden = !view.email;
     const lead = $('[data-done-lead]'); if (lead) { lead.textContent = view.lead; lead.hidden = !view.lead; }
     const done = $('[data-done-note]');
-    if (done) done.textContent = state.upgraded ? 'Monthly is on: $249 a month, no DoorPass fee on tickets. Your receipt is on its way.' : '';
+    if (done) done.textContent = state.upgraded ? `Monthly is on: ${state.billing === 'yearly' ? '$2,388 a year ($199 a month)' : '$249 a month'}, no DoorPass fee on tickets. Your receipt is on its way.` : '';
     const later = $('#hosted-later'); if (later) later.hidden = state.plan !== 'monthly' || Boolean(state.code);
+    const pay = $('[data-billing]'); if (pay) pay.hidden = state.plan !== 'monthly' || Boolean(state.code) || Boolean(state.upgraded);
   }
 
   // Umami: signup-step-<n> each time the visitor moves forward to a new step, signup-complete on the last screen.
@@ -412,11 +417,13 @@ if (typeof document !== 'undefined' && document.getElementById('signup-flow')) {
   $('[data-step="payouts"] form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const section = $('[data-step="payouts"]');
+    read(section);
+    saveState(store, state);
     if (state.plan === 'monthly' && !state.code && state.setup && !state.upgraded) {
       const button = $('button[type="submit"]', section);
       button.disabled = true;
       status(section, 'Taking you to secure payment...');
-      const up = await api.hostedUpgrade(state.setup, undefined, { onWait: waiting(section) });
+      const up = await api.hostedUpgrade(state.setup, state.billing, undefined, { onWait: waiting(section) });
       if (up.ok) { location.assign(up.url); return; }
       button.disabled = false;
       if (up.expired || up.failed) { setupEnded(up); return; }

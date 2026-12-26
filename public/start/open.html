@@ -50,10 +50,10 @@
     <fieldset class="plan-pick" aria-describedby="err-plan">
       <legend class="sr">Plan</legend>
       <label class="pick"><input type="radio" name="plan" value="free_upfront" data-field="plan"><span class="pick-body"><span class="pick-name">Free Upfront</span><span class="pick-price">$0 a month, then 3.5% + $1 per paid ticket</span><span class="pick-for">Pay as you go. Start immediately, with no monthly commitment.</span></span></label>
-      <label class="pick pick-pop"><input type="radio" name="plan" value="monthly" data-field="plan"><span class="pick-body"><span class="pick-name">Monthly Subscription <span class="pick-badge">Keep the fee</span></span><span class="pick-price">$249 a month, flat</span><span class="pick-for">No per-ticket fees. Keep charging buyers a service fee and keep it.</span></span></label>
+      <label class="pick pick-pop"><input type="radio" name="plan" value="monthly" data-field="plan"><span class="pick-body"><span class="pick-name">Monthly Subscription <span class="pick-badge">Keep the fee</span></span><span class="pick-price">$249 a month, or $199 a month billed yearly</span><span class="pick-for">No per-ticket fees. Keep charging buyers a service fee and keep it.</span></span></label>
     </fieldset>
     <p class="field-error" id="err-plan" data-error="plan" hidden></p>
-    <p id="hosted-later" class="signup-sub" hidden>You start with no card today. Monthly billing is the last step of setup, after your venue is ready. It then renews automatically at $249 a month, plus any tax, until you cancel. You can cancel online any time.</p>
+    <p id="hosted-later" class="signup-sub" hidden>You start with no card today. Monthly billing is the last step of setup, after your venue is ready. You choose there: $249 a month, or $2,388 for the year ($199 a month). It renews automatically at that price, plus any tax, until you cancel. You can cancel online any time.</p>
     <div class="hp" aria-hidden="true"><label for="su-website">Leave this field empty</label><input id="su-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
     <p class="form-status" data-status role="status" aria-live="polite"></p>
     <div class="signup-actions"><button class="btn btn-ghost" type="button" data-back="details">Back</button><button class="btn btn-primary" type="submit">Continue</button></div>
@@ -114,6 +114,11 @@
     <li>Standard Stripe card processing fees apply</li>
   </ul>
   <form novalidate>
+    <fieldset class="plan-pick pay-pick" data-billing hidden>
+      <legend>How would you like to pay for Monthly?</legend>
+      <label class="pick"><input type="radio" name="billing" value="yearly" data-field="billing"><span class="pick-body"><span class="pick-name">Yearly <span class="pick-badge">Save $600</span></span><span class="pick-price">$2,388 a year, which is $199 a month</span><span class="pick-for">One payment for 12 months. Renews every year until you cancel.</span></span></label>
+      <label class="pick"><input type="radio" name="billing" value="monthly" data-field="billing"><span class="pick-body"><span class="pick-name">Monthly</span><span class="pick-price">$249 a month</span><span class="pick-for">Renews every month until you cancel.</span></span></label>
+    </fieldset>
     <p><button class="btn btn-ghost btn-block" type="button" data-payouts>Set up payouts with Stripe</button></p>
     <p class="signup-sub">Opens your venue in a new tab: choose your sign-in, then Stripe asks for your bank details.</p>
     <p class="form-status" data-status role="status" aria-live="polite"></p>

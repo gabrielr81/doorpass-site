@@ -3,7 +3,7 @@
 // the routes keep the n8n webhooks' requests and answers (doorpass-ticketing console/app.js):
 //   submitSignup  -> POST /webhook/doorpass-basic-signup (form-encoded: name, venue, email, phone, venue_type, tz, agree,
 //                    website (honeypot), code, plan + consent). Answers {ok, error} as JSON (Accept: application/json).
-//                    A well-formed trial code (DP-XXXXXXXX or a campaign name such as VIP) starts a one-event trial;
+//                    A well-formed trial code (DP-XXXXXXXX or a campaign name) starts a one-event trial;
 //                    plan=monthly without a code is remembered so the last step can offer Monthly billing.
 //                    v1 tiers (doorpass-site#71 / doorpass-ticketing#400): plan is "free_upfront" or "monthly".
 //                    Optional phone and utm_* tags ride along for campaign-code checks and attribution.
@@ -141,10 +141,11 @@ async function payoutsLink(token, fetchImpl, opts) {
   return r.ok === true && url ? { ok: true, url } : { ok: false, error: r.error || TRY_AGAIN };
 }
 
-// Monthly at the end of setup: Stripe Checkout for $249/month on the SAME venue (no second venue). Only a
+// Monthly at the end of setup: Stripe Checkout for $249 a month, or $2,388 a year when billing is
+// 'yearly', on the SAME venue (no second venue). Only a
 // https://checkout.stripe.com/ address is followed. The existing upgrade op is reused until doorpass-ticketing#400 lands.
-async function hostedUpgrade(token, fetchImpl, opts) {
-  const r = await setupCall('upgrade', token, {}, fetchImpl, opts);
+async function hostedUpgrade(token, billing, fetchImpl, opts) {
+  const r = await setupCall('upgrade', token, { billing: billing === 'yearly' ? 'yearly' : 'monthly' }, fetchImpl, opts);
   const url = typeof r.url === 'string' ? r.url : '';
   return r.ok === true && url.startsWith('https://checkout.stripe.com/') ? { ok: true, url } : { ok: false, error: r.error || TRY_AGAIN };
 }

@@ -1,8 +1,9 @@
-// DoorPass v1 savings calculator: Free Upfront (3.5% + $1 per ticket) vs Monthly ($249 flat).
+// DoorPass v1 savings calculator: Free Upfront (3.5% + $1 per ticket) vs Monthly ($249 flat, or $199 a month billed yearly).
 // Pure math is exported for tests; the DOM part runs only on the pricing page.
 const FREE_RATE = 0.035;
 const FREE_FLAT_CENTS = 100;
 const MONTHLY_CENTS = 24900;
+const YEARLY_PER_MONTH_CENTS = 19900; // $2,388 once a year
 const DEFAULT_PRICE = 80;
 const DEFAULT_COUNT = 200;
 const MAX_PRICE = 10000;
@@ -44,11 +45,11 @@ function savingsCents(price, count) {
   return freeUpfrontCents(price, count) - MONTHLY_CENTS;
 }
 
-// Smallest whole ticket count at this price where Free Upfront fees reach $249.
-function breakevenTickets(price) {
+// Smallest whole ticket count at this price where Free Upfront fees reach the Monthly price ($249, or $199 paid yearly).
+function breakevenTickets(price, planCents) {
   const fee = feePerTicketCents(price);
   if (fee <= 0) return null;
-  return Math.ceil(MONTHLY_CENTS / fee);
+  return Math.ceil((planCents || MONTHLY_CENTS) / fee);
 }
 
 function formatUsd(cents) {
@@ -74,7 +75,8 @@ function compare(price, count) {
     freeCents: free,
     monthlyCents: monthly,
     savingsCents: free - monthly,
-    breakeven: fee > 0 ? Math.ceil(monthly / fee) : null,
+    breakeven: breakevenTickets(p),
+    breakevenYearly: breakevenTickets(p, YEARLY_PER_MONTH_CENTS),
   };
 }
 
@@ -83,6 +85,7 @@ function render(root, result) {
   set('[data-calc-free]', formatUsd(result.freeCents));
   set('[data-calc-monthly]', formatUsd(result.monthlyCents));
   set('[data-calc-break]', result.breakeven == null ? '—' : String(result.breakeven));
+  set('[data-calc-break-year]', result.breakevenYearly == null ? '—' : String(result.breakevenYearly));
   const saveEl = root.querySelector('[data-calc-save]');
   const line = root.querySelector('[data-calc-line]');
   if (result.savingsCents > 0) {
@@ -99,7 +102,7 @@ function render(root, result) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
-    FREE_RATE, FREE_FLAT_CENTS, MONTHLY_CENTS, DEFAULT_PRICE, DEFAULT_COUNT,
+    FREE_RATE, FREE_FLAT_CENTS, MONTHLY_CENTS, YEARLY_PER_MONTH_CENTS, DEFAULT_PRICE, DEFAULT_COUNT,
     clampPrice, clampCount, feePerTicketCents, freeUpfrontCents, monthlyCents,
     savingsCents, breakevenTickets, formatUsd, compare,
   };
