@@ -45,3 +45,9 @@ test('pricing page calculator markup has labelled inputs and live results', () =
   assert.match(calc, /data-calc-break/);
   assert.doesNotMatch(html, /<script>/);
 });
+
+test('paid yearly: $199 a month is reached sooner', () => {
+  assert.strictEqual(C.YEARLY_PER_MONTH_CENTS * 12, 238800);
+  assert.strictEqual(C.compare(80, 200).breakevenYearly, 53);
+  assert.strictEqual(C.compare(25, 200).breakevenYearly, 106);
+});

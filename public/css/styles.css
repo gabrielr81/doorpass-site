@@ -359,6 +359,11 @@ a[href^="tel:"] { white-space: nowrap; }
 .plan .plan-badge { position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%); background: var(--orange); color: var(--navy); font-weight: 700; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; padding: .35rem .9rem; border-radius: var(--r-pill); white-space: nowrap; }
 .plan-example { margin: 2rem auto 0; max-width: 46rem; padding: 1rem 1.25rem; border-left: 4px solid var(--orange); background: var(--surface); border-radius: var(--r-sm); color: var(--muted-on-navy); }
 .plan-example strong { color: var(--white); }
+.price-year { margin: -.25rem 0 .5rem; padding: .75rem .9rem; border: 1px solid var(--orange); border-radius: var(--r-md); color: var(--muted-on-navy); }
+.price-year strong { display: block; color: var(--white); }
+.plan-alt { margin: .9rem 0 0; text-align: center; }
+.plan-alt a { display: inline-block; padding: .6rem 0; color: var(--white); text-decoration: underline; text-underline-offset: .2em; }
+.plan-alt a:hover, .plan-alt a:focus-visible { color: var(--orange); }
 .plan-trial { margin: 1.25rem auto 0; max-width: 46rem; text-align: center; color: var(--muted-on-navy); font-size: .95rem; }
 .plan-trial a { white-space: nowrap; color: var(--white); text-decoration: underline; text-underline-offset: .2em; }
 .plan-trial a:hover, .plan-trial a:focus-visible { color: var(--orange); }
@@ -555,6 +560,8 @@ p.crumbs a, p.crumbs a:hover, p.crumbs a:focus-visible { text-decoration: none; 
 .signup-actions .btn, .btn-block { display: block; width: 100%; min-height: 48px; }
 @media (min-width: 30rem) { .signup-actions { flex-direction: row; justify-content: flex-end; } .signup-actions .btn { width: auto; min-width: 9rem; } }
 .plan-pick { border: 0; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.plan-pick legend { padding: 0; margin-bottom: .75rem; font-weight: 700; color: var(--white); }
+.pay-pick { margin-bottom: 1.25rem; }
 .pick { display: flex; gap: .85rem; align-items: flex-start; padding: 1rem 1.1rem; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); cursor: pointer; min-height: 44px; }
 .pick input { width: 1.25rem; height: 1.25rem; min-height: 0; margin: .2rem 0 0; flex: none; accent-color: var(--orange); }
 .pick:has(input:checked) { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange); }
