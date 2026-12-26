@@ -12,7 +12,12 @@ test('has all v2 sections', () => {
   const pricing = html.slice(html.indexOf('id="pricing"'), html.indexOf('id="faq"'));
   assert.ok(pricing.includes('Pricing that stays out of your way'));
   for (const card of ['<h3>Free Upfront</h3>', '<h3>Monthly Subscription</h3>', '3.5% + $1', '$249', '$0', 'no DoorPass fee', 'Standard Stripe card processing', 'id="savings-calc"']) assert.ok(pricing.includes(card), card);
-  assert.ok(!pricing.includes('<h3>Dedicated</h3>') && !pricing.includes('$5,000') && !pricing.includes('$10,000'), 'big-event package stays off the v1 pricing page');
+  const ded = pricing.slice(pricing.indexOf('<h3>Dedicated</h3>'), pricing.indexOf('</article>', pricing.indexOf('<h3>Dedicated</h3>')));
+  assert.match(ded, /\$499/);
+  assert.match(ded, /href="\/demo\/\?plan=dedicated"[^>]*>Book a demo/);
+  assert.doesNotMatch(ded, /\/start\//, 'Dedicated is booked by demo or sales only (Gabriel, Dec 26, 2026)');
+  assert.match(pricing, /Extras like parking or merch: 1%/);
+  assert.ok(!pricing.includes('$5,000') && !pricing.includes('$10,000'), 'big-event package stays off the v1 pricing page');
   const body = html.slice(html.indexOf('<body'));
   assert.strictEqual((body.match(/flat \$249 a month/gi) || []).length, 1, 'the flat $249 line stays in the hero only');
   for (const old of ['features', 'offers', 'data', 'product', 'request']) assert.ok(!html.includes(`id="${old}"`), `old #${old} removed`);
@@ -53,7 +58,7 @@ test('real prices, no mock marker', () => {
   assert.ok(!html.includes('MOCK PRICES'));
   assert.ok(!html.includes('$29'));
   for (const p of ['$0', '3.5% + $1', '$249']) assert.ok(html.includes(p), p);
-  assert.ok(!html.includes('$99') && !html.includes('$499'), 'old Hosted and Dedicated prices are gone from the home page');
+  assert.ok(!html.includes('$99'), 'the old Hosted price is gone from the home page');
 });
 
 test('pricing calculator defaults and copy are on the page', () => {

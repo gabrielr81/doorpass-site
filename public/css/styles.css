@@ -365,6 +365,20 @@ a[href^="tel:"] { white-space: nowrap; }
 #pricing .fine { text-align: center; margin-top: 1rem; }
 @media (min-width: 48rem) { .plans { grid-template-columns: 1fr 1fr; max-width: none; align-items: stretch; } }
 
+/* Dedicated: sold by demo or sales only, so it sits under the two self-serve plans */
+.plan-wide .plan-for, .plan-wide .price { min-height: 0; }
+.plan-wide .price { margin-top: .75rem; }
+.plan-wide .plan-for { margin-top: .5rem; }
+.plan-talk p { margin-top: .85rem; text-align: center; color: var(--muted-on-navy); font-size: .95rem; }
+.plan-talk a:not(.btn) { color: var(--white); white-space: nowrap; text-decoration: underline; text-underline-offset: .2em; }
+.plan-talk a:not(.btn):hover { text-decoration-thickness: 2px; }
+@media (min-width: 48rem) {
+  .plan-wide { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2.5rem; align-items: center; }
+  .plan-wide ul { padding-top: 0; border-top: 0; margin-bottom: 0; }
+  .plan-wide .plan-talk { grid-column: 1 / -1; }
+}
+@media (min-width: 64rem) { .plan-wide { grid-template-columns: 1.1fr 1.1fr .8fr; } .plan-wide .plan-talk { grid-column: auto; } }
+
 /* Savings calculator: ticket price and count vs Free Upfront and Monthly */
 .calc { margin: 2rem auto 0; max-width: 46rem; padding: clamp(1.25rem, 4vw, 1.75rem); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); display: grid; gap: 1rem; }
 .calc h3 { font-size: 1.25rem; }
