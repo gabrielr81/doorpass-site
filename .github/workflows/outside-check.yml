@@ -1,0 +1,30 @@
+# Opens DoorPass from outside its own server every 30 minutes (Per Gabriel, Dec 26, 2026). The console watches each venue, but
+# it runs on the same server, so it cannot report the whole server being off. If an address does not answer three times, a
+# minute apart, this job fails and GitHub emails the owner. Public addresses only, no secrets.
+name: Outside check
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency: { group: outside-check, cancel-in-progress: true }
+jobs:
+  check:
+    name: DoorPass answers
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Open each address
+        run: |
+          down=""
+          for url in https://doorpass.vip/ https://pay.doorpass.vip/health https://demo.doorpass.vip/healthz https://console.doorpass.vip/login; do
+            ok=""
+            for try in 1 2 3; do
+              code=$(curl -s -o /dev/null -m 20 -w '%{http_code}' "$url" || true)
+              if [ "$code" = 200 ]; then ok=1; break; fi
+              echo "$url answered ${code:-nothing} (try $try of 3)"
+              [ "$try" = 3 ] || sleep 60
+            done
+            if [ -n "$ok" ]; then echo "$url is up"; else down="$down $url"; fi
+          done
+          if [ -n "$down" ]; then echo "::error title=DoorPass is not answering::$down"; exit 1; fi
