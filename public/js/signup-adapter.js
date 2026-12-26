@@ -103,7 +103,7 @@ async function confirmCode(email, code, fetchImpl) {
 
 // One setup call. While the venue is still being set up, waits and asks again (opts.onWait is told each time).
 async function setupCall(op, token, extra, fetchImpl, opts) {
-  if (!TOKEN.test(String(token || ''))) return { ok: false, expired: true, error: 'This setup link has expired. Your venue is ready: use the sign-in link we emailed you.' };
+  if (!TOKEN.test(String(token || ''))) return { ok: false, expired: true, error: 'This setup link has expired. If you already finished signing up, use the sign-in link we emailed you.' };
   const o = Object.assign({ tries: WAIT_TRIES, delay: WAIT_MS, sleep, onWait: null }, opts || {});
   for (let i = 0; ; i += 1) {
     const r = await postJson(SETUP_ENDPOINT, Object.assign({}, extra || {}, { op, setup: token }), fetchImpl);

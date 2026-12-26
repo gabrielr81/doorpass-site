@@ -116,13 +116,18 @@ test('phone menu, pricing fold, and home spacing', () => {
   assert.match(home, /id="signup"[\s\S]*<h2>Get started<\/h2>/);
 });
 
-test('product shots are an equal Sell, Ticket, Door row and guides have a sticky aside', () => {
+test('product shots are a same-height Sell, Ticket, Door row and guides have a sticky aside', () => {
   const home = readSite('index.html');
   const order = [...home.matchAll(/<p class="eyebrow">(Sell|Ticket|Door)<\/p>/g)].map((m) => m[1]);
   assert.deepStrictEqual(order, ['Sell', 'Ticket', 'Door']);
   const css = readSite('css/styles.css');
-  assert.match(css, /\.shot img \{[^}]*aspect-ratio:\s*3 \/ 4/);
-  assert.match(css, /\.shot-door img \{[^}]*filter:\s*contrast/);
+  // Back office 9:8 in a column twice as wide as each 9:16 phone, so all three are the same height and none is cropped.
+  assert.match(css, /\.shot img \{[^}]*aspect-ratio:\s*9 \/ 16/);
+  assert.match(css, /\.shot-office img \{[^}]*aspect-ratio:\s*9 \/ 8/);
+  assert.match(css, /\.shots \{ grid-template-columns: 2fr 1fr 1fr/);
+  for (const [, w, h] of home.matchAll(/assets\/shots\/[^"]+" width="(\d+)" height="(\d+)"/g)) {
+    assert.ok([9 / 8, 9 / 16].some((r) => Math.abs(w / h - r) < 0.01), `${w}x${h}`);
+  }
   assert.match(css, /\.guide-aside \{[^}]*position:\s*sticky/);
   const guides = fs.readdirSync(path.join(root, 'public')).filter((name) => name.startsWith('how-to-'));
   assert.strictEqual(guides.length, 10);
@@ -147,4 +152,11 @@ test('hero is capped and centered on wide screens', () => {
   assert.match(rules, /max-width:\s*(1440px|90rem)/);
   assert.match(rules, /margin-inline:\s*auto/);
   assert.doesNotMatch(css, /object-position:\s*right/);
+});
+
+test('page content never waits for a script to become visible, and comparisons never scroll sideways on phones', () => {
+  const css = readSite('css/styles.css');
+  assert.doesNotMatch(css, /\.reveal/);
+  assert.match(css, /\.plan \.plan-badge \{[^}]*color: var\(--navy\)/); // beats ".section-navy p", which greyed it out
+  assert.doesNotMatch(css, /\.compare \{[^}]*min-width/);
 });
