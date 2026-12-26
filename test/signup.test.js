@@ -31,27 +31,31 @@ test('step 1 asks name, email, optional phone and venue plus the Terms/Privacy c
   assert.ok(S.validateDetails({ ...good, email: 'a@b' }).email, 'needs a real domain');
 });
 
-test('step 2 plan cards: Basic, Hosted (most popular), Dedicated; consent is asked on step 1, not here', () => {
+test('step 2 plan cards: Free Upfront and Monthly; consent is asked on step 1, not here', () => {
   const plans = [...flow.matchAll(/name="plan" value="([^"]+)"/g)].map((m) => m[1]);
-  assert.deepStrictEqual(plans, ['basic', 'hosted', 'dedicated']);
-  assert.match(flow, /pick-pop[\s\S]{0,200}Hosted[\s\S]{0,120}Most popular/);
+  assert.deepStrictEqual(plans, ['free_upfront', 'monthly']);
+  assert.match(flow, /pick-pop[\s\S]{0,240}Monthly Subscription[\s\S]{0,120}Keep the fee/);
   assert.ok(S.validatePlan({}).plan);
-  assert.deepStrictEqual(S.validatePlan({ plan: 'basic' }), {});
-  assert.deepStrictEqual(S.validatePlan({ plan: 'hosted' }), {});
-  assert.deepStrictEqual(S.validatePlan({ plan: 'dedicated' }), {});
+  assert.deepStrictEqual(S.validatePlan({ plan: 'free_upfront' }), {});
+  assert.deepStrictEqual(S.validatePlan({ plan: 'monthly' }), {});
+  assert.deepStrictEqual(S.validatePlan({ plan: 'basic' }), {}, 'old basic maps to Free Upfront');
+  assert.deepStrictEqual(S.validatePlan({ plan: 'hosted' }), {}, 'old hosted maps to Monthly');
+  assert.ok(S.validatePlan({ plan: 'dedicated' }).plan);
 });
 
-test('plan routing: Dedicated goes to the demo, Basic and Hosted sign up free first', () => {
-  assert.deepStrictEqual(S.routePlan('dedicated', ''), { redirect: '/demo/?plan=dedicated&from=start' });
-  assert.deepStrictEqual(S.routePlan('basic', ''), { submit: true, code: '', hostedLater: false });
-  assert.deepStrictEqual(S.routePlan('hosted', ''), { submit: true, code: '', hostedLater: true });
+test('plan routing: Free Upfront and Monthly both sign up now; Monthly billing waits until the last step', () => {
+  assert.deepStrictEqual(S.routePlan('free_upfront', ''), { submit: true, code: '', hostedLater: false, plan: 'free_upfront' });
+  assert.deepStrictEqual(S.routePlan('monthly', ''), { submit: true, code: '', hostedLater: true, plan: 'monthly' });
+  assert.deepStrictEqual(S.routePlan('basic', ''), { submit: true, code: '', hostedLater: false, plan: 'free_upfront' });
+  assert.deepStrictEqual(S.routePlan('hosted', ''), { submit: true, code: '', hostedLater: true, plan: 'monthly' });
+  assert.ok(S.routePlan('dedicated').error);
   assert.ok(S.routePlan('gold').error);
 });
 
 test('trial code: ?code= only when well formed, shown as a note, sent to n8n', () => {
   assert.strictEqual(S.codeFromQuery('?code=dp-0a1b2c3d'), 'DP-0A1B2C3D');
   assert.strictEqual(S.codeFromQuery('?code=DP-<script>'), '');
-  assert.deepStrictEqual(S.routePlan('hosted', 'DP-0A1B2C3D'), { submit: true, code: 'DP-0A1B2C3D', hostedLater: false });
+  assert.deepStrictEqual(S.routePlan('monthly', 'DP-0A1B2C3D'), { submit: true, code: 'DP-0A1B2C3D', hostedLater: false, plan: 'monthly' });
   assert.strictEqual(S.loadState(fakeStore(), '?code=dp-0a1b2c3d').code, 'DP-0A1B2C3D');
   assert.strictEqual(S.loadState(fakeStore({ code: '<script>' }), '').code, undefined);
   assert.match(flow, /id="code-note"[^>]*hidden/);
@@ -69,9 +73,9 @@ test('campaign codes: VIP and names with -/_ are kept; junk is dropped', () => {
   assert.strictEqual(S.codeFromQuery('?code=<script>'), '');
   assert.strictEqual(S.codeFromQuery('?code=' + 'A'.repeat(40)), '');
   assert.strictEqual(S.codeFromQuery('?code=A'), '', 'campaign names need 2-32 characters');
-  assert.deepStrictEqual(S.routePlan('hosted', 'vip'), { submit: true, code: 'VIP', hostedLater: false });
-  assert.deepStrictEqual(S.routePlan('basic', 'SPRING-26'), { submit: true, code: 'SPRING-26', hostedLater: false });
-  assert.deepStrictEqual(S.routePlan('hosted', '<script>'), { submit: true, code: '', hostedLater: true });
+  assert.deepStrictEqual(S.routePlan('monthly', 'vip'), { submit: true, code: 'VIP', hostedLater: false, plan: 'monthly' });
+  assert.deepStrictEqual(S.routePlan('free_upfront', 'SPRING-26'), { submit: true, code: 'SPRING-26', hostedLater: false, plan: 'free_upfront' });
+  assert.deepStrictEqual(S.routePlan('monthly', '<script>'), { submit: true, code: '', hostedLater: true, plan: 'monthly' });
   assert.strictEqual(S.loadState(fakeStore(), '?code=vip').code, 'VIP');
   assert.strictEqual(S.loadState(fakeStore({ code: 'vip' }), '').code, 'VIP');
   assert.strictEqual(S.loadState(fakeStore({ code: 'A'.repeat(40) }), '').code, undefined);
@@ -103,12 +107,16 @@ test('phone and UTM tags are kept in state and sent with the sign-up POST', () =
 
 test('state lives in sessionStorage and a saved step cannot skip ahead', () => {
   const st = fakeStore();
-  S.saveState(st, { ...consented, plan: 'hosted', step: 'event', submitted: true, password: 'x' });
+  S.saveState(st, { ...consented, plan: 'monthly', step: 'event', submitted: true, password: 'x' });
   assert.ok(!st.raw.get(S.STORE_KEY).includes('password'), 'only known keys are kept');
   assert.strictEqual(S.loadState(st, '').step, 'event');
   assert.strictEqual(S.loadState(fakeStore({ ...consented, step: 'payouts' }), '').step, 'plan', 'not submitted yet');
   assert.strictEqual(S.loadState(fakeStore({ step: 'payouts', submitted: true }), '').step, 'details');
-  assert.strictEqual(S.loadState(fakeStore(), '?plan=dedicated').plan, 'dedicated');
+  assert.strictEqual(S.loadState(fakeStore(), '?plan=monthly').plan, 'monthly');
+  assert.strictEqual(S.loadState(fakeStore(), '?plan=free_upfront').plan, 'free_upfront');
+  assert.strictEqual(S.loadState(fakeStore(), '?plan=hosted').plan, 'monthly');
+  assert.strictEqual(S.loadState(fakeStore(), '?plan=basic').plan, 'free_upfront');
+  assert.strictEqual(S.loadState(fakeStore(), '?plan=dedicated').plan, undefined);
   const broken = { getItem: () => '{oops', setItem: () => { throw new Error('private'); } };
   assert.strictEqual(S.loadState(broken, '').step, 'details');
   S.saveState(broken, good);
@@ -147,8 +155,11 @@ test('every backend call goes to the app on console.doorpass.vip (no stubs left)
   assert.doesNotMatch(src, /n8n/, 'no call goes through n8n any more');
   assert.doesNotMatch(src, /unsupported/);
   assert.doesNotMatch(readSite('js/signup.js'), /fetch\(|webhook/, 'the flow only talks to the adapter');
-  assert.strictEqual(A.signupBody({ ...good, plan: 'hosted' }).get('plan'), 'hosted');
-  assert.strictEqual(A.signupBody({ ...good, plan: 'dedicated' }).get('plan'), 'basic');
+  assert.strictEqual(A.signupBody({ ...good, plan: 'monthly' }).get('plan'), 'monthly');
+  assert.strictEqual(A.signupBody({ ...good, plan: 'free_upfront' }).get('plan'), 'free_upfront');
+  assert.strictEqual(A.signupBody({ ...good, plan: 'hosted' }).get('plan'), 'monthly');
+  assert.strictEqual(A.signupBody({ ...good, plan: 'dedicated' }).get('plan'), 'free_upfront');
+  assert.deepStrictEqual(A.SIGNUP_PLANS, ['free_upfront', 'monthly']);
 });
 
 test('confirm code: 6 digits only; a good answer must carry a 64-hex setup token', async () => {
@@ -162,9 +173,9 @@ test('confirm code: 6 digits only; a good answer must carry a 64-hex setup token
 });
 
 test('setup calls: status, save (waits while the venue is set up), payouts and Hosted links are checked before use', async () => {
-  let f = fakeN8n({ ok: true, state: 'ready', venue: 'The Velvet Room', email: 'ana@example.com', plan: 'basic', plan_wanted: 'hosted', base_url: 'https://velvet.doorpass.vip' });
+  let f = fakeN8n({ ok: true, state: 'ready', venue: 'The Velvet Room', email: 'ana@example.com', plan: 'free_upfront', plan_wanted: 'monthly', base_url: 'https://velvet.doorpass.vip' });
   const st = await A.adapter.resumeSetup(H, f);
-  assert.deepStrictEqual([st.ok, st.state, st.email, st.plan_wanted], [true, 'ready', 'ana@example.com', 'hosted']);
+  assert.deepStrictEqual([st.ok, st.state, st.email, st.plan_wanted], [true, 'ready', 'ana@example.com', 'monthly']);
   assert.deepStrictEqual(f.calls[0].body, { op: 'status', setup: H });
   assert.strictEqual(f.calls[0].url, A.SETUP_ENDPOINT);
   assert.strictEqual((await A.adapter.resumeSetup('nope', fakeN8n())).expired, true, 'a bad token never leaves the page');
@@ -226,7 +237,8 @@ test('flow page: progress, back buttons, accessible errors, mobile inputs, no in
   assert.ok((flow.match(/data-back/g) || []).length >= 4);
   assert.match(flow, /aria-describedby="err-name"/);
   assert.match(flow, /name="website"[^>]*tabindex="-1"/, 'honeypot');
-  assert.match(flow, /3% \+ \$0\.99/, 'the fee is stated before sign-up');
+  assert.match(flow, /3\.5% \+ \$1/, 'the fee is stated before sign-up');
+  assert.match(flow, /\$249 a month/, 'Monthly is stated before sign-up');
   assert.match(flow, /<script src="\/js\/signup-adapter\.js" defer><\/script>\s*<script src="\/js\/signup\.js" defer><\/script>/);
   assert.doesNotMatch(flow, /<script>|style="/);
   const css = readSite('css/styles.css');
@@ -242,12 +254,14 @@ test('CTAs: Get started goes to /start/, Book a demo and Dedicated go to /demo/'
   for (const p of pages) {
     const s = fs.readFileSync(p, 'utf8');
     for (const m of s.matchAll(/<a [^>]*href="([^"]*)"[^>]*>(Get started|Book a demo)<\/a>/g)) {
-      const want = m[2] === 'Get started' ? /^\/start\/(\?plan=(basic|hosted))?$/ : /^\/demo\/(\?(plan=dedicated|from=start-gate))?$/;
+      const want = m[2] === 'Get started' ? /^\/start\/(\?(plan=(free_upfront|monthly)|code=VIP))?$/ : /^\/demo\/(\?(plan=dedicated|from=start-gate))?$/;
       assert.match(m[1], want, `${path.relative(pub, p)}: ${m[0]}`);
     }
   }
   const home = readSite('index.html');
-  assert.match(home, /href="\/demo\/\?plan=dedicated"[^>]*>Book a demo/);
+  assert.match(home, /href="\/demo\/"[^>]*>Book a demo/);
+  assert.match(home, /href="\/start\/\?plan=free_upfront"/);
+  assert.match(home, /href="\/start\/\?plan=monthly"/);
   const demo = readSite('demo/index.html');
   assert.match(demo, /<form id="request-form"[^>]*data-mode="demo"/);
   assert.match(demo, /action="https:\/\/n8n-k7si\.srv2090917\.hstgr\.cloud\/webhook\/doorpass-request"/);

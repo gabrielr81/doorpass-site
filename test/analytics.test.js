@@ -36,7 +36,7 @@ test('Get started and Book a demo links carry Umami events, with plan where know
       const [tag, href, text] = m;
       if (text === 'Get started') { gs++; assert.match(tag, /data-umami-event="get-started"/, `${p}: ${tag}`); }
       else { bd++; assert.match(tag, /data-umami-event="book-demo"/, `${p}: ${tag}`); }
-      const plan = (href.match(/plan=(basic|hosted|dedicated)/) || [])[1];
+      const plan = (href.match(/plan=(free_upfront|monthly|basic|hosted|dedicated)/) || [])[1];
       if (plan) assert.ok(tag.includes(`data-umami-event-plan="${plan}"`), tag);
     }
   }
@@ -46,11 +46,11 @@ test('Get started and Book a demo links carry Umami events, with plan where know
 test('track() sends only the event name and a known plan, and never throws', () => {
   const calls = [];
   globalThis.umami = { track: (...a) => calls.push(a) };
-  assert.strictEqual(track('signup-step-2', 'hosted'), true);
+  assert.strictEqual(track('signup-step-2', 'monthly'), true);
   track('demo-submitted', 'ana@clubuno.com');
   track('signup-complete');
   track('bad name <script>');
-  assert.deepStrictEqual(calls, [['signup-step-2', { plan: 'hosted' }], ['demo-submitted'], ['signup-complete']]);
+  assert.deepStrictEqual(calls, [['signup-step-2', { plan: 'monthly' }], ['demo-submitted'], ['signup-complete']]);
   globalThis.umami = { track: () => { throw new Error('blocked'); } };
   assert.strictEqual(track('get-started'), false);
   delete globalThis.umami;

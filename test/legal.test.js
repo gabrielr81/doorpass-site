@@ -2,13 +2,13 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { readSite } = require('./helpers');
 // Must match terms_version sent by the consent forms (doorpass-site #49). Keep the two in step.
-const TERMS_VERSION = '2026-12-16';
+const TERMS_VERSION = '2026-12-24';
 
 test('legal pages: visible Last updated date with the terms_version the forms send, DRAFT only in a comment', () => {
   for (const f of ['terms.html', 'privacy.html']) {
     const s = readSite(f);
     assert.ok(s.includes(`Version ${TERMS_VERSION}`), `${f}: version matches terms_version ${TERMS_VERSION}`);
-    assert.match(s, /<p class="updated"><strong>Last updated:<\/strong> December 16, 2026/);
+    assert.match(s, /<p class="updated"><strong>Last updated:<\/strong> December 24, 2026/);
     assert.match(s, /<!-- DRAFT pending legal review -->/);
     assert.doesNotMatch(s.replace(/<!--[\s\S]*?-->/g, ''), /DRAFT/i, `${f}: draft note not visible`);
   }
@@ -21,7 +21,7 @@ test('privacy covers the required topics', () => {
 
 test('terms match pricing and cover Stripe Connect, auto-renewal and Arizona law', () => {
   const t = readSite('terms.html');
-  for (const s of ['3% + $0.99', 'guest pays this fee', '$99 per month', '$499 per month plus a one-time $1,500 setup fee', 'Stripe fees are separate', 'Stripe Connect', 'State of <strong>Arizona</strong>', 'renews automatically every month', 'cancel online at any time', 'Acceptable use', 'Limitation of liability', 'Cancellation, pausing and deletion']) assert.ok(t.includes(s), s);
+  for (const s of ['3.5% + $1', 'guest pays this fee', '$249 per month', 'Stripe fees are separate', 'Stripe Connect', 'State of <strong>Arizona</strong>', 'renews automatically every month', 'cancel online at any time', 'Acceptable use', 'Limitation of liability', 'Cancellation, pausing and deletion']) assert.ok(t.includes(s), s);
 });
 
 // Per Gabriel, Dec 16, 2026: nobody is named except Revenue Copilot LLC, and no personal email address.

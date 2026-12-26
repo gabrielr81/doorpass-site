@@ -9,7 +9,7 @@ Marketing site for `doorpass.vip`. Static HTML, CSS and a little JavaScript, ser
 - Before deploying: replace the placeholder webhook host `n8n-k7si.srv2090917.hstgr.cloud` (in `public/index.html` and `security-headers.conf`), then run `PRE_DEPLOY=1 npm test`.
 - Logo files come from the `doorpass-ticketing` repo (`public/logo.svg`, `logo-dark.svg`, `icon.svg`). Do not edit them here.
 - The logo QR opens `doorpass.vip/go`; nginx redirects `/go` (any letter case, including `/GO`) to the home page.
-- Prices on the page are the real launch prices: Basic 3% + $0.99 per paid ticket, Trial (one event, no DoorPass fee, by code), Hosted $99/month, Dedicated $499/month + $1,500 setup. "No per-ticket fees" is only ever said about Hosted and Dedicated.
+- Prices on the page are the v1 two-tier prices: Free Upfront ($0/month, 3.5% + $1 per paid ticket), Monthly Subscription ($249/month, no DoorPass fee on tickets), Trial (one event, no DoorPass fee, by code). The $5k–$10k big-event package is deferred. "No per-ticket fees" is only ever said about Monthly.
 
 ## Opening /start (self-serve sign-up)
 
