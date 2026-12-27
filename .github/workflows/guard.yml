@@ -1,7 +1,8 @@
-# Runs main's copy of the guard, so a pull request cannot switch it off. It never checks out or runs the pull request's code.
+# Runs main's copy of the rules and never checks out or runs the pull request's code. It uses pull_request because GitHub refused
+# to start pull_request_target here (startup_failure on #82). A pull request that edits this file itself still needs a careful look.
 name: Price and legal guard
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize, edited]
 permissions:
   contents: read
