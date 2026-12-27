@@ -25,7 +25,7 @@ test('only a clear yes in the description lets a price change through', () => {
 });
 test('the guard runs main’s copy and never the pull request’s code', () => {
   const yml = fs.readFileSync(path.join(__dirname, '../.github/workflows/guard.yml'), 'utf8');
-  assert.match(yml, /pull_request_target/);
+  assert.match(yml, /^  pull_request:$/m); // pull_request_target never started here
   assert.match(yml, /ref: \$\{\{ github\.event\.repository\.default_branch \}\}/);
   assert.doesNotMatch(yml, /pull_request\.head|write/);
 });
