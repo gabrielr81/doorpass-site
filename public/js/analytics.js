@@ -1,7 +1,7 @@
 // DoorPass: cookieless Umami events (self-hosted at analytics.doorpass.vip).
-// Only fixed event names and a plan name (basic, hosted, dedicated) are ever sent. Never names, emails or other personal info.
+// Only fixed event names and a plan name (free_upfront, monthly; demo still uses dedicated) are ever sent. Never names, emails or other personal info.
 (function (root) {
-  const PLANS = ['basic', 'hosted', 'dedicated'];
+  const PLANS = ['free_upfront', 'monthly', 'basic', 'hosted', 'dedicated'];
   function track(name, plan) {
     try {
       const u = root.umami;
