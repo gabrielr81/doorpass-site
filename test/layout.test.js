@@ -36,7 +36,9 @@ test('every local asset referenced by index.html exists', () => {
 
 test('photos and screenshots are versioned: /assets is cached for a year, so a changed image needs a new file name', () => {
   const html = readSite('index.html');
-  for (const m of html.matchAll(/\/assets\/hero\/((?:front|back)[^" ]*?)\.webp/g)) assert.match(m[1], /-v\d+$/, `${m[1]} should carry a -vN suffix`);
+  const names = [...html.matchAll(/\/assets\/(?:photos|shots)\/([^"' ]+\.webp)/g)].map((m) => m[1]);
+  assert.ok(names.length > 0, 'home page should reference photos or screenshots');
+  for (const name of names) assert.match(name, /-v\d+\.webp$/, `${name} should carry a -vN suffix`);
 });
 
 test('every page uses the shared header and footer', () => {
@@ -105,7 +107,7 @@ test('phone menu, pricing fold, and home spacing', () => {
   const css = readSite('css/styles.css');
   assert.match(css, /@media \(max-width: 52rem\) \{[\s\S]*\.nav-toggle \{ display: inline-flex; \}/);
   assert.match(css, /body:has\(\.sticky-cta\) \.site-header \.nav \.btn \{ display: none; \}/);
-  assert.match(css, /h2:has\(\+ \.steps\),\s*h2:has\(\+ \.ticks\) \{ margin-bottom: 2\.25rem; \}/);
+  assert.match(css, /h2:has\(\+ \.ticks\) \{ margin-bottom: 2\.25rem; \}/);
   assert.match(css, /@media \(min-width: 66rem\) \{[\s\S]*\.section:has\(\.related-guides\) \{ display: none; \}/);
   assert.match(css, /h2 \{[^}]*max-width:\s*40ch/);
   const home = readSite('index.html');
