@@ -18,9 +18,20 @@ test('structured data parses and the FAQ schema matches the visible FAQ word for
   visible.forEach(([, q, a], i) => { assert.strictEqual(faq[i].name, strip(q)); assert.strictEqual(faq[i].acceptedAnswer.text, strip(a)); });
 });
 
+test('structured prices match the pricing section', () => {
+  const app = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])['@graph'].find((n) => n['@type'] === 'SoftwareApplication');
+  assert.deepStrictEqual(app.offers.map((o) => o.price), ['0', '249', '2388', '499']);
+  for (const o of app.offers) { assert.strictEqual(o.priceCurrency, 'USD'); assert.match(o.description, /3\.5% \+ \$1|\$249|\$2,388|\$1,500/); }
+  assert.ok(!('aggregateRating' in app) && !('review' in app), 'no ratings until real venues have left them');
+});
+
+test('Cloudflare is told to leave our support address alone, so visitors and crawlers without scripts can read it', () => {
+  for (const f of ['index.html', 'demo/index.html']) for (const m of readSite(f).matchAll(/(.{0,16})<a [^>]*href="mailto:support@doorpass\.vip/g)) assert.strictEqual(m[1].slice(-16), '<!--email_off-->', f);
+});
+
 test('search and social tags present', () => {
-  for (const re of [/<title>[^<]{30,65}<\/title>/, /<meta name="description" content="[^"]{70,165}">/, /<link rel="canonical" href="https:\/\/doorpass\.vip\/">/, /og:image" content="https:\/\/doorpass\.vip\/assets\/og-image-v2\.jpg"/, /twitter:card" content="summary_large_image"/]) assert.match(html, re);
-  assert.ok(fs.existsSync(path.join(__dirname, '../public/assets/og-image-v2.jpg')));
+  for (const re of [/<title>[^<]{30,65}<\/title>/, /<meta name="description" content="[^"]{70,165}">/, /<link rel="canonical" href="https:\/\/doorpass\.vip\/">/, /og:image" content="https:\/\/doorpass\.vip\/assets\/og-image-v3\.jpg"/, /twitter:card" content="summary_large_image"/]) assert.match(html, re);
+  assert.ok(fs.existsSync(path.join(__dirname, '../public/assets/og-image-v3.jpg')));
   assert.ok(fs.existsSync(path.join(__dirname, '../public/assets/logo-512.png')));
 });
 

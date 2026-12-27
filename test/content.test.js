@@ -73,7 +73,7 @@ test('pricing calculator defaults and copy are on the page', () => {
 });
 
 test('built for small sports, schools and fundraisers', () => {
-  const s = html.slice(html.indexOf('id="built-for"'), html.indexOf('id="how"'));
+  const s = html.slice(html.indexOf('id="built-for"'), html.indexOf('id="pricing"'));
   for (const w of ['school', 'league', 'fundraiser']) assert.ok(new RegExp(w, 'i').test(s), w);
 });
 

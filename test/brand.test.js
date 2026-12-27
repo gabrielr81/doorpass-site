@@ -15,10 +15,10 @@ test('site uses only brand colors and declared tints', () => {
 const rules = () => [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => [selector.trim(), body]);
 const root = css.match(/:root\s*\{([^}]*)\}/)[1];
 
-test('corners are 4px everywhere, through one token', () => {
-  assert.match(root, /--r:\s*4px;/);
+test('corners are soft and come from two tokens: 8px on small parts, 16px on photos, screens and panels (Gabriel asked for rounded corners, Dec 27, 2026)', () => {
+  assert.match(root, /--r:\s*8px;/); assert.match(root, /--r-lg:\s*16px;/);
   for (const [selector, body] of rules()) {
-    for (const m of body.matchAll(/border-radius\s*:\s*([^;]+)/g)) assert.ok(['0', 'inherit', 'var(--r)'].includes(m[1].trim()), `"${m[1]}" on ${selector}`);
+    for (const m of body.matchAll(/border-radius\s*:\s*([^;]+)/g)) assert.ok(['0', 'inherit', 'var(--r)', 'var(--r-lg)'].includes(m[1].trim()), `"${m[1]}" on ${selector}`);
   }
 });
 
@@ -36,8 +36,8 @@ test('orange is a fill, never text: it is only 3.4:1 on white', () => {
   assert.match(css, /\.btn-primary \{ background: var\(--orange\); color: var\(--navy\)/);
 });
 
-test('white text only sits on navy or a scanner color', () => {
-  const ok = ['.btn-primary:hover', '.btn-ghost:hover', '.result b', '.plan-badge', '.pick-badge', '.site-footer', '.compare:not(.compare-all) thead'];
+test('white text only sits on navy, a scanner color or the dark side of the cover photo', () => {
+  const ok = ['.cover', '.section-door', '.section-close .btn-primary', '.btn-primary:hover', '.btn-ghost:hover', '.result b', '.plan-badge', '.pick-badge', '.site-footer', '.compare:not(.compare-all) thead'];
   for (const [selector, body] of rules()) {
     if (/(^|[;\s])color\s*:\s*var\(--white\)/.test(body)) assert.ok(ok.some((o) => selector.includes(o)), `white text on ${selector}`);
   }

@@ -1,6 +1,6 @@
 /* DoorPass site. Same look as the ticketing app (doorpass-ticketing docs/BRAND.md): white pages, navy #0A1128 text,
    orange #F2553F as a fill on the main button only (navy text on it), ruled lines instead of shadows and tinted boxes.
-   Links and small accents are #C5371F, which is 5.5:1 on white. Corners 4px; photos and scanner art square.
+   Links and small accents are #C5371F, which is 5.5:1 on white. Soft corners: 8px on buttons, fields and small parts, 16px on photos, screens and panels.
    Tints: #5B6682 muted text, #DDE1EC lines, #F7F8FB form and table fill, #8790A8 field borders, #B9C0D8 text on navy.
    #16A34A, #FBBF24 and #DC2626 are the door scanner's own result colors. */
 
@@ -18,7 +18,8 @@
   --text: var(--navy);
   --muted: #5B6682;
   --muted-on-navy: #B9C0D8;
-  --r: 4px;
+  --r: 8px;
+  --r-lg: 16px;
   --font: "Libre Franklin", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --gap: clamp(1rem, 3vw, 2rem);
   --section-y: clamp(3rem, 7vw, 5.5rem);
@@ -79,22 +80,26 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .btn-ghost:hover { background: var(--navy); color: var(--white); }
 .btn-ghost:focus-visible:not(:hover) { color: var(--navy); }
 
-/* Hero: words and buttons on the left, a real room with the real door screen on the right */
+/* Top of the inner pages */
 .hero { padding-block: clamp(2rem, 5vw, 4.5rem); }
-.hero-grid { display: grid; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
 .hero-copy { display: grid; gap: 1.5rem; justify-items: start; }
-.hero h1 { font-size: clamp(2.9rem, 7vw, 5.25rem); letter-spacing: -.035em; line-height: 1; }
-.lead { font-size: clamp(1.1rem, 2vw, 1.3rem); max-width: 34rem; line-height: 1.55; }
+.lead { font-size: clamp(1.1rem, 2vw, 1.3rem); max-width: 36rem; line-height: 1.55; }
 .actions { display: flex; flex-wrap: wrap; gap: .9rem; }
 .fine { font-size: .95rem; color: var(--muted); }
-.hero-photo { position: relative; margin: 0; padding-bottom: 2.5rem; }
-.hero-photo img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; object-position: 60% center; }
-.hero-photo .hero-screen { position: absolute; right: 1.25rem; bottom: 0; width: 38%; aspect-ratio: 9 / 16; object-position: top center; border: 5px solid var(--navy); }
-@media (min-width: 60rem) {
-  .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
-  .hero-photo img { aspect-ratio: 1; }
-  .hero-photo .hero-screen { left: -2.5rem; right: auto; width: 40%; aspect-ratio: 9 / 16; }
-}
+
+/* Home cover: one real room, edge to edge, with the words on its dark side. Nothing is laid over the photo but the words. */
+.cover { position: relative; display: grid; align-items: end; min-height: clamp(34rem, 84svh, 46rem); background: var(--navy); color: var(--white); overflow: hidden; }
+.cover-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.cover .hero-copy { position: relative; padding-block: 3rem clamp(2.5rem, 6vw, 4.5rem); }
+.cover h1 { font-size: clamp(2.6rem, 6vw, 4.75rem); letter-spacing: -.035em; line-height: 1; }
+.cover h1 span { display: block; }
+.cover .fine { max-width: 36rem; color: var(--line); }
+.cover .btn-primary:hover { background: var(--white); border-color: var(--white); }
+.cover .btn-ghost { background: transparent; color: var(--white); border-color: var(--white); }
+.cover .btn-ghost:hover { background: var(--white); color: var(--navy); }
+.cover a:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+@media (max-width: 29.99rem) { .cover .actions, .section-close .actions { display: grid; width: 100%; } }
+@media (max-width: 47.99rem) { .cover { min-height: min(92svh, 48rem); } .cover .hero-copy { padding-top: 12rem; } .cover-photo img { object-position: 50% 0; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 /* Sections */
@@ -108,9 +113,11 @@ h2:has(+ .ticks) { margin-bottom: 2.25rem; }
 /* v2 building blocks */
 .eyebrow { font-weight: 800; color: var(--text); margin-bottom: .2rem; }
 a[href^="tel:"] { white-space: nowrap; }
-.section-proof { padding-block: 1.1rem; border-top: 1px solid var(--navy); }
-.proof { display: flex; flex-wrap: wrap; gap: .5rem 3rem; font-weight: 700; }
-@media (max-width: 39.99rem) { .proof { flex-direction: column; align-items: flex-start; } }
+.section-proof { padding-block: 1.25rem; border-top: 0; border-bottom: 1px solid var(--line); }
+.section-proof + .section { border-top: 0; }
+.proof { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 2rem; font-weight: 700; }
+@media (max-width: 63.99rem) { .proof { display: grid; grid-template-columns: 1fr 1fr; } }
+@media (max-width: 39.99rem) { .proof { grid-template-columns: 1fr; } }
 .proof li { display: inline-flex; align-items: center; gap: .6rem; }
 .proof li::before { content: ""; flex: none; width: .8rem; height: .45rem; border-left: 3px solid var(--accent); border-bottom: 3px solid var(--accent); transform: rotate(-45deg) translate(.1rem, -.1rem); }
 /* Short lists: a rule above each item, no boxes */
@@ -124,6 +131,7 @@ a[href^="tel:"] { white-space: nowrap; }
 /* The three answers the door scanner gives, in its own colors */
 .results { display: grid; gap: 1rem 1.5rem; margin-bottom: 2.75rem; }
 .result { display: grid; align-content: start; }
+.result b { border-radius: var(--r); }
 .result b { padding: 1rem 1.1rem; font-size: 1.5rem; font-weight: 800; line-height: 1.1; color: var(--white); }
 .result span { padding-top: .75rem; color: var(--muted); }
 .result-ok b { background: #16A34A; }
@@ -142,30 +150,44 @@ a[href^="tel:"] { white-space: nowrap; }
 @media (min-width: 64rem) { .sticky-cta { display: none; } }
 @media (max-width: 63.99rem) { .site-footer { padding-bottom: 6rem; } }
 
+/* The door: a dark room of its own, so the scanner's three colors are the brightest thing on the page */
+.section-door { background: var(--navy); color: var(--white); border-top: 0; }
+.section-door .section-lead, .section-door .result span, .section-door .card p { color: var(--muted-on-navy); }
+.section-door .card { border-top: 0; padding: 0 0 1.75rem; }
+.section-door .data-card { margin-bottom: 0; padding-bottom: 0; }
+.section-door + .section { border-top: 0; }
+
 /* Who it's for: a photo beside a ruled list */
 .built { display: grid; gap: 2rem; align-items: start; }
 .built-photo { margin: 0; }
-.built-photo img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.built-photo img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: var(--r-lg); }
 @media (min-width: 60rem) { .built { grid-template-columns: .8fr 1.2fr; gap: 3.5rem; } .built .venues { grid-template-columns: 1fr 1fr; } .built-photo img { aspect-ratio: 4 / 5; } }
 
 /* Closing call to action: heading, line, buttons and contact each get their own space */
 .signup-cta { display: grid; gap: 1.5rem; justify-items: start; }
 #signup .signup-cta > h2 { margin-bottom: 0; }
+.section-close .signup-cta { padding: clamp(1.75rem, 5vw, 4rem); background: var(--orange); border-radius: var(--r-lg); }
+.section-close h2 { font-size: clamp(2.1rem, 5vw, 3.6rem); max-width: 16ch; }
+.section-close .big { max-width: 36rem; }
+.section-close .btn-primary { background: var(--navy); border-color: var(--navy); color: var(--white); }
+.section-close .btn-primary:hover { background: var(--white); border-color: var(--white); color: var(--navy); }
+.section-close .btn-ghost:not(:hover) { background: transparent; }
+.section-close .contact a, .section-close .contact a:hover { color: var(--navy); text-decoration-color: currentColor; }
 
 /* Steps: a real sequence, so numbers carry meaning */
 .steps { display: grid; gap: 1.5rem; counter-reset: step; }
 .steps li { counter-increment: step; border-top: 1px solid var(--navy); padding-top: 1.1rem; display: grid; gap: .5rem; align-content: start; }
 .steps li::before { content: counter(step); font-weight: 800; font-size: 2.2rem; line-height: 1; }
 .steps p { color: var(--muted); }
-/* Product shots: the back office is exactly twice as wide as a phone at the same height, so all three line up and none is cropped. */
-.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 1rem; align-items: start; }
-.shot { margin: 0; display: grid; gap: .85rem; align-content: start; width: 100%; }
-.shot img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; object-position: top center; border: 1px solid var(--line); }
+/* Three steps, each with the real screen. The back office is exactly twice as wide as a phone at the same height, so all three line up and none is cropped. */
+.flow { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem 1rem; }
+.shot { display: grid; gap: .4rem; align-content: start; counter-increment: flow; }
+.shot p { color: var(--muted); }
+.shot img { width: 100%; aspect-ratio: 9 / 16; margin-top: .85rem; object-fit: cover; object-position: top center; border: 1px solid var(--line); border-radius: var(--r-lg); }
 .shot-office { grid-column: 1 / -1; }
 .shot-office img { aspect-ratio: 9 / 8; }
-.shot figcaption { color: var(--muted); font-size: 1rem; line-height: 1.5; }
-.shot figcaption .eyebrow { margin-bottom: .2rem; }
-@media (min-width: 60rem) { .shots { grid-template-columns: 2fr 1fr 1fr; gap: 1.5rem; } .shot-office { grid-column: auto; } }
+.shot h3::before { content: counter(flow) ". "; }
+@media (min-width: 60rem) { .flow { grid-template-columns: 2fr 1fr 1fr; grid-template-rows: auto auto auto; gap: .4rem 1.75rem; } .shot { grid-row: span 3; grid-template-rows: subgrid; } .shot-office { grid-column: auto; } .shot-office p { max-width: 30rem; } }
 @media (min-width: 48rem) { .steps { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 66rem) { .steps { grid-template-columns: repeat(4, 1fr); } }
 @media (min-width: 48rem) { .steps-3 { grid-template-columns: repeat(3, 1fr); } }
@@ -194,7 +216,7 @@ a[href^="tel:"] { white-space: nowrap; }
 
 /* Pricing: two equal cards, button pinned to the bottom of each */
 .plans { display: grid; gap: 2rem 1.5rem; margin-top: clamp(1.75rem, 4vw, 2.5rem); max-width: 36rem; margin-inline: auto; }
-.plan { position: relative; display: flex; flex-direction: column; gap: 1rem; border: 1px solid var(--field-line); border-radius: var(--r); padding: clamp(1.5rem, 3vw, 2.25rem); }
+.plan { position: relative; display: flex; flex-direction: column; gap: 1rem; border: 1px solid var(--field-line); border-radius: var(--r-lg); padding: clamp(1.5rem, 3vw, 2.25rem); }
 .plan h3 { font-size: 1.35rem; }
 .plan-for { color: var(--muted); min-height: 3em; }
 .price { color: var(--muted); min-height: 5.6rem; }
@@ -204,7 +226,7 @@ a[href^="tel:"] { white-space: nowrap; }
 .plan li::before { content: ""; position: absolute; left: 0; top: .5em; width: .8rem; height: .45rem; border-left: 3px solid var(--accent); border-bottom: 3px solid var(--accent); transform: rotate(-45deg); }
 .plan .btn { display: block; width: 100%; margin-top: auto; }
 .plan-pop { border: 3px solid var(--navy); }
-.plan .plan-badge { position: absolute; top: 0; left: clamp(1.5rem, 3vw, 2.25rem); transform: translateY(-50%); background: var(--navy); color: var(--white); font-weight: 700; font-size: .9rem; line-height: 1; padding: .6rem .85rem; white-space: nowrap; }
+.plan .plan-badge { position: absolute; top: 0; left: clamp(1.5rem, 3vw, 2.25rem); transform: translateY(-50%); background: var(--navy); color: var(--white); font-weight: 700; font-size: .9rem; line-height: 1; padding: .6rem .85rem; border-radius: var(--r); white-space: nowrap; }
 .plan-example { margin: 2rem auto 0; max-width: 46rem; padding: 1rem 1.25rem; border-left: 4px solid var(--accent); background: var(--bg); border-radius: var(--r); color: var(--muted); }
 .plan-example strong { color: var(--text); }
 .price-year { margin: -.25rem 0 .5rem; padding: .85rem 0; border-block: 1px solid var(--line); color: var(--muted); }
@@ -261,7 +283,7 @@ details p { margin-top: .8rem; color: var(--muted); }
 .request > div { display: grid; gap: 1.5rem; align-content: start; }
 .contact { margin-top: 0; }
 .contact a:not(:hover):not(:focus-visible) { color: var(--text); }
-.form { display: grid; gap: 1.1rem; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(1.25rem, 3vw, 2rem); }
+.form { display: grid; gap: 1.1rem; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(1.25rem, 3vw, 2rem); }
 .field { display: grid; gap: .4rem; }
 label { font-weight: 700; font-size: .95rem; color: var(--text); }
 input, select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--field-line); border-radius: var(--r); padding: .85rem .9rem; width: 100%; }
@@ -383,7 +405,7 @@ p.crumbs a, p.crumbs a:hover, p.crumbs a:focus-visible { text-decoration: none; 
 .signup-progress::-webkit-progress-bar { background: var(--line); border-radius: var(--r); }
 .signup-progress::-webkit-progress-value { background: var(--orange); border-radius: var(--r); transition: width .3s ease; }
 .signup-progress::-moz-progress-bar { background: var(--orange); border-radius: var(--r); }
-.signup-card { display: grid; gap: 1rem; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(1.25rem, 4vw, 2rem); }
+.signup-card { display: grid; gap: 1rem; background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-lg); padding: clamp(1.25rem, 4vw, 2rem); }
 .signup-card h2 { font-size: 1.5rem; max-width: none; }
 .signup-card h2:focus { outline: none; }
 .signup-card form { display: grid; gap: 1.1rem; }

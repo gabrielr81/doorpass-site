@@ -110,18 +110,18 @@ test('phone menu, pricing fold, and home spacing', () => {
   assert.match(css, /h2 \{[^}]*max-width:\s*40ch/);
   const home = readSite('index.html');
   assert.match(home, /id="faq"[\s\S]{0,80}<div class="wrap">/);
-  assert.match(home, /id="signup"[\s\S]*<h2>Get started<\/h2>/);
+  assert.match(home, /id="signup"[\s\S]*<h2>Put your next event on DoorPass\.<\/h2>/);
 });
 
-test('product shots are a same-height Sell, Ticket, Door row and guides have a sticky aside', () => {
+test('the three steps carry same-height back office, ticket and door screens and guides have a sticky aside', () => {
   const home = readSite('index.html');
-  const order = [...home.matchAll(/<p class="eyebrow">(Sell|Ticket|Door)<\/p>/g)].map((m) => m[1]);
-  assert.deepStrictEqual(order, ['Sell', 'Ticket', 'Door']);
+  const order = [...home.matchAll(/\/assets\/shots\/(admin|ticket|door)-v\d+\.webp/g)].map((m) => m[1]);
+  assert.deepStrictEqual(order, ['admin', 'ticket', 'door']);
   const css = readSite('css/styles.css');
   // Back office 9:8 in a column twice as wide as each 9:16 phone, so all three are the same height and none is cropped.
   assert.match(css, /\.shot img \{[^}]*aspect-ratio:\s*9 \/ 16/);
   assert.match(css, /\.shot-office img \{[^}]*aspect-ratio:\s*9 \/ 8/);
-  assert.match(css, /\.shots \{ grid-template-columns: 2fr 1fr 1fr/);
+  assert.match(css, /\.flow \{ grid-template-columns: 2fr 1fr 1fr/);
   for (const [, w, h] of home.matchAll(/assets\/shots\/[^"]+" width="(\d+)" height="(\d+)"/g)) {
     assert.ok([9 / 8, 9 / 16].some((r) => Math.abs(w / h - r) < 0.01), `${w}x${h}`);
   }
@@ -143,10 +143,11 @@ test('product shots are a same-height Sell, Ticket, Door row and guides have a s
   }
 });
 
-test('hero shows a real photo and the real scanner screen, both with alt text', () => {
+test('the cover is one real photo with alt text and nothing laid over it (Gabriel, Dec 27, 2026)', () => {
   const hero = readSite('index.html').match(/<section id="hero"[\s\S]*?<\/section>/)[0];
   assert.match(hero, /src="\/assets\/photos\/[^"]+"[^>]*alt="[^"]{10,}"/);
-  assert.match(hero, /src="\/assets\/shots\/door-v\d+\.webp"[^>]*alt="[^"]{10,}"/);
+  assert.strictEqual((hero.match(/<img\b/g) || []).length, 1);
+  assert.doesNotMatch(hero, /assets\/shots/);
 });
 
 test('every photo is listed with its source', () => {
