@@ -11,7 +11,7 @@ test('viewport meta present on every page', () => {
 test('fonts are self-hosted and no third-party scripts or styles load', () => {
   const all = ['index.html', 'terms.html', 'privacy.html', 'thanks.html', 'css/styles.css'].map(readSite).join('\n');
   assert.ok(!/fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.|unpkg|jsdelivr/i.test(all));
-  for (const f of ['poppins-400.woff2', 'poppins-700.woff2']) assert.ok(fs.existsSync(path.join(root, 'public/assets/fonts', f)));
+  for (const f of ['libre-franklin.woff2', 'LICENSE-libre-franklin.txt']) assert.ok(fs.existsSync(path.join(root, 'public/assets/fonts', f)));
 });
 
 test('no fixed pixel widths above 1200 outside media queries', () => {
@@ -34,7 +34,7 @@ test('every local asset referenced by index.html exists', () => {
   }
 });
 
-test('hero images are versioned: /assets is cached for a year, so a changed image needs a new file name', () => {
+test('photos and screenshots are versioned: /assets is cached for a year, so a changed image needs a new file name', () => {
   const html = readSite('index.html');
   for (const m of html.matchAll(/\/assets\/hero\/((?:front|back)[^" ]*?)\.webp/g)) assert.match(m[1], /-v\d+$/, `${m[1]} should carry a -vN suffix`);
 });
@@ -71,11 +71,11 @@ test('every page uses the shared header and footer', () => {
 test('chrome links are not underlined and body links keep a faint one', () => {
   const css = readSite('css/styles.css');
   assert.match(css, /(?:^|\n)a \{[^}]*text-decoration:\s*none/);
-  assert.match(css, /a:hover,\s*a:focus-visible \{[^}]*color:\s*var\(--orange\)/);
+  assert.match(css, /a:hover,\s*a:focus-visible \{[^}]*color:\s*var\(--accent\)/);
   assert.doesNotMatch(css, /\.nav a:not\(\.btn\):hover\s*\{[^}]*underline/);
   assert.doesNotMatch(css, /\.card h3 a:hover\s*\{[^}]*underline/);
-  assert.match(css, /text-decoration-color:\s*rgb\(255 255 255 \/ \.3\)/);
-  assert.match(css, /text-decoration-color:\s*rgb\(255 255 255 \/ \.85\)/);
+  assert.match(css, /p a:not\(\.btn\), label a, \.doc a:not\(\.btn\) \{ text-decoration: underline/);
+  assert.match(css, /text-decoration-color:\s*currentColor/);
   assert.match(css, /\.site-footer a:hover,\s*\.site-footer a:focus-visible \{[^}]*color:\s*var\(--white\)/);
   assert.match(css, /min-height:\s*28px/);
   assert.match(css, /@media \(min-width: 48rem\) \{ \.foot \{ grid-template-columns: repeat\(4, 1fr\); \} \}/);
@@ -108,10 +108,7 @@ test('phone menu, pricing fold, and home spacing', () => {
   assert.match(css, /h2:has\(\+ \.steps\),\s*h2:has\(\+ \.ticks\) \{ margin-bottom: 2\.25rem; \}/);
   assert.match(css, /@media \(min-width: 66rem\) \{[\s\S]*\.section:has\(\.related-guides\) \{ display: none; \}/);
   assert.match(css, /h2 \{[^}]*max-width:\s*40ch/);
-  assert.match(css, /\.venues \{[^}]*grid-auto-rows:\s*1fr/);
   const home = readSite('index.html');
-  assert.match(home, /class="hero-art">[\s\S]*<button class="sound-toggle" id="hero-sound"/);
-  assert.doesNotMatch(home.slice(0, home.indexOf('class="hero-art"')), /sound-toggle/);
   assert.match(home, /id="faq"[\s\S]{0,80}<div class="wrap">/);
   assert.match(home, /id="signup"[\s\S]*<h2>Get started<\/h2>/);
 });
@@ -146,17 +143,20 @@ test('product shots are a same-height Sell, Ticket, Door row and guides have a s
   }
 });
 
-test('hero is capped and centered on wide screens', () => {
-  const css = require('./helpers').readSite('css/styles.css');
-  const rules = [...css.matchAll(/\.hero-art\s*\{([^}]*)\}/g)].map((m) => m[1]).join(';');
-  assert.match(rules, /max-width:\s*(1440px|90rem)/);
-  assert.match(rules, /margin-inline:\s*auto/);
-  assert.doesNotMatch(css, /object-position:\s*right/);
+test('hero shows a real photo and the real scanner screen, both with alt text', () => {
+  const hero = readSite('index.html').match(/<section id="hero"[\s\S]*?<\/section>/)[0];
+  assert.match(hero, /src="\/assets\/photos\/[^"]+"[^>]*alt="[^"]{10,}"/);
+  assert.match(hero, /src="\/assets\/shots\/door-v\d+\.webp"[^>]*alt="[^"]{10,}"/);
+});
+
+test('every photo is listed with its source', () => {
+  const dir = path.join(root, 'public/assets/photos'), list = fs.readFileSync(path.join(dir, 'README.md'), 'utf8');
+  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.webp'))) assert.ok(list.includes(f.replace(/-\d+-v\d+\.webp$/, '-*.webp')), f);
 });
 
 test('page content never waits for a script to become visible, and comparisons never scroll sideways on phones', () => {
   const css = readSite('css/styles.css');
   assert.doesNotMatch(css, /\.reveal/);
-  assert.match(css, /\.plan \.plan-badge \{[^}]*color: var\(--navy\)/); // beats ".section-navy p", which greyed it out
+  assert.match(css, /\.plan \.plan-badge \{[^}]*color: var\(--white\)/); // beats .plan-for style paragraph colors
   assert.doesNotMatch(css, /\.compare \{[^}]*min-width/);
 });

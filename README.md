@@ -9,6 +9,7 @@ Marketing site for `doorpass.vip`. Static HTML, CSS and a little JavaScript, ser
 - Local preview: `npm run dev` serves `public/` at <http://127.0.0.1:8080> and expands those includes. Opening an HTML file directly leaves the header and footer blank, because the browser does not run SSI. Docker uses the same nginx config as production.
 - Before deploying: replace the placeholder webhook host `n8n-k7si.srv2090917.hstgr.cloud` (in `public/index.html` and `security-headers.conf`), then run `PRE_DEPLOY=1 npm test`.
 - Logo files come from the `doorpass-ticketing` repo (`public/logo.svg`, `logo-dark.svg`, `icon.svg`). Do not edit them here.
+- Look: same as the ticketing app (`docs/BRAND.md` there). White pages, navy text, orange only as the main button fill, 4px corners, Libre Franklin. `test/brand.test.js` enforces it. Photos must be CC0 and listed in `public/assets/photos/README.md`.
 - The logo QR opens `doorpass.vip/go`; nginx redirects `/go` (any letter case, including `/GO`) to the home page.
 - Prices on the page are the v1 two-tier prices: Free Upfront ($0/month, 3.5% + $1 per paid ticket), Monthly Subscription ($249/month, or $2,388 a year = $199/month, no DoorPass fee on tickets), Trial (one event, no DoorPass fee, only by a code our team sends; no public code on the site). The $5k–$10k big-event package is deferred. "No per-ticket fees" is only ever said about Monthly.
 

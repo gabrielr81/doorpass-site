@@ -10,7 +10,7 @@ test('has all v2 sections', () => {
   }
   assert.ok(!html.includes('id="cost"'), 'pricing copy lives in #pricing, not a second section');
   const pricing = html.slice(html.indexOf('id="pricing"'), html.indexOf('id="faq"'));
-  assert.ok(pricing.includes('Pricing that stays out of your way'));
+  assert.ok(pricing.includes('<h2>Start free, or keep the ticket fee</h2>'));
   for (const card of ['<h3>Free Upfront</h3>', '<h3>Monthly Subscription</h3>', '3.5% + $1', '$249', '$0', 'no DoorPass fee', 'Standard Stripe card processing', 'id="savings-calc"']) assert.ok(pricing.includes(card), card);
   const ded = pricing.slice(pricing.indexOf('<h3>Dedicated</h3>'), pricing.indexOf('</article>', pricing.indexOf('<h3>Dedicated</h3>')));
   assert.match(ded, /\$499/);
@@ -99,47 +99,12 @@ test('terms and privacy exist, name the provider and an effective date; privacy 
   assert.ok(html.includes('href="/terms.html"') && html.includes('href="/privacy.html"'));
 });
 
-test('hero sound is opt-in: a toggle that starts off, no autoplaying media', () => {
-  assert.match(html, /<button class="sound-toggle" id="hero-sound" type="button" aria-pressed="false">/);
-  assert.ok(!/<(audio|video)\b[^>]*autoplay/i.test(html));
-  assert.ok(html.includes('<script src="/js/hero-sound.js" defer></script>'));
-});
+test('nothing plays on its own', () => assert.ok(!/<(audio|video)\b/i.test(html)));
 
-test('six venues, including a school or league game', () => {
-  const { readSite } = require('./helpers');
-  const page = readSite('index.html');
-  assert.match(readSite('js/hero-venues.js'), /venues-v3\.html/);
-  assert.match(readSite('js/hero-venues.js'), /venues-v3\.css/);
-  assert.match(page, /<span class="vs" data-venue="gameday">GAME DAY<\/span>/);
-  assert.match(page, /alt="[^"]*(school|league) game[^"]*"/);
-  const bundle = readSite('assets/hero/venues-v3.html');
-  for (const v of ['live', 'lounge', 'comedy', 'festival', 'gameday']) assert.match(bundle, new RegExp(`data-venue="${v}"`), v);
-});
-
-test('crowd rigs are jointed and varied', () => {
-  const { readSite } = require('./helpers');
-  const css = readSite('css/styles.css'), vcss = readSite('assets/hero/venues-v3.css');
-  const html = readSite('assets/hero/venues-v3.html'), page = readSite('index.html');
-  assert.match(readSite('js/hero-venues.js'), /venues-v3\.html/);
-  // joints: hip, thighs and shins in every venue's crowd, including the inline club
-  for (const src of [html, page]) for (const j of ['hip', 'thigh-l', 'shin-l', 'thigh-r', 'shin-r', 'torso', 'head', 'upper-arm-r', 'fore-arm-r']) assert.match(src, new RegExp(`class="${j}[ "]`), j);
-  // shared body parts defined once in the page, reused by every venue
-  assert.match(page, /<symbol id="r-thigh"/); assert.doesNotMatch(html, /id="r-thigh"/);
-  // variation classes set delay and amplitude through custom properties, no inline styles
-  const vars = new Set([...css.matchAll(/\.venue \.p(\d)\s*\{\s*--d:/g)].map((m) => m[1]));
-  assert.ok(vars.size >= 6, `variation classes: ${vars.size}`);
-  assert.doesNotMatch(html + page, /style="/);
-  // eased, never linear, in the figure keyframes
-  const keys = (src) => [...src.matchAll(/@keyframes (bob|jump|lean|knee-[a-z]+|shin-[a-z]+|nod|arm-[a-z]+|wave)\b[^{]*\{([\s\S]*?\})\s*\}/g)];
-  const fk = [...keys(css), ...keys(vcss)];
-  assert.ok(fk.length >= 5, `figure keyframes: ${fk.length}`);
-  assert.match(fk.map((m) => m[0]).join(''), /cubic-bezier\(/);
-  assert.doesNotMatch(fk.map((m) => m[0]).join(''), /\blinear\b/);
-  // overlapping action: head and forearms lag the torso by 60-120 ms
-  assert.match(css, /\.venue \.head \{[^}]*calc\(var\(--d\) \+ \.(0[6-9]|1[0-2]?)s\)/);
-  assert.match(css, /\.venue \.fore-arm-[lr][^{]*\{[^}]*calc\(var\(--d\) \+ \.(0[6-9]|1[0-2]?)s\)/);
-  // size budget: at most 1.5x the v1 pair (113383 + 8001 bytes)
-  assert.ok(Buffer.byteLength(html) + Buffer.byteLength(vcss) <= 182076, 'bundle too big');
+test('six venue types, including a school or league game', () => {
+  const list = html.match(/<ul class="venues">[\s\S]*?<\/ul>/)[0];
+  assert.strictEqual((list.match(/<li class="card">/g) || []).length, 6);
+  assert.match(list, /School and league games/);
 });
 
 test('no public trial code: codes come from our team (Gabriel, Dec 26, 2026)', () => {

@@ -19,8 +19,8 @@ test('structured data parses and the FAQ schema matches the visible FAQ word for
 });
 
 test('search and social tags present', () => {
-  for (const re of [/<title>[^<]{30,65}<\/title>/, /<meta name="description" content="[^"]{70,165}">/, /<link rel="canonical" href="https:\/\/doorpass\.vip\/">/, /og:image" content="https:\/\/doorpass\.vip\/assets\/og-image\.jpg"/, /twitter:card" content="summary_large_image"/]) assert.match(html, re);
-  assert.ok(fs.existsSync(path.join(__dirname, '../public/assets/og-image.jpg')));
+  for (const re of [/<title>[^<]{30,65}<\/title>/, /<meta name="description" content="[^"]{70,165}">/, /<link rel="canonical" href="https:\/\/doorpass\.vip\/">/, /og:image" content="https:\/\/doorpass\.vip\/assets\/og-image-v2\.jpg"/, /twitter:card" content="summary_large_image"/]) assert.match(html, re);
+  assert.ok(fs.existsSync(path.join(__dirname, '../public/assets/og-image-v2.jpg')));
   assert.ok(fs.existsSync(path.join(__dirname, '../public/assets/logo-512.png')));
 });
 
