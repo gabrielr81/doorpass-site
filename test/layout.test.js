@@ -160,3 +160,7 @@ test('page content never waits for a script to become visible, and comparisons n
   assert.match(css, /\.plan \.plan-badge \{[^}]*color: var\(--white\)/); // beats .plan-for style paragraph colors
   assert.doesNotMatch(css, /\.compare \{[^}]*min-width/);
 });
+
+test('home page asks for a versioned stylesheet: browsers keep /css for 4 hours, so raise ?v= when the look changes', () => {
+  assert.match(readSite('index.html'), /href="\/css\/styles\.css\?v=\d+"/);
+});
