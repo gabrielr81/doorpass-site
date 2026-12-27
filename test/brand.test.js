@@ -3,8 +3,8 @@ const assert = require('node:assert');
 const { readSite } = require('./helpers');
 
 const css = readSite('css/styles.css');
-// Brand colors and tints, plus the DoorPass scanner's own status colors (Admitted, Check ID, Denied) used on the hero phone
-const ALLOWED = ['#F2553F', '#0A1128', '#FFFFFF', '#131C3A', '#1D2750', '#E9ECF4', '#5A6382', '#B9C0D8', '#060A1A', '#16A34A', '#F59E0B', '#DC2626'];
+// Navy, orange, white, the link accent and the tints listed at the top of styles.css, plus the door scanner's own result colors
+const ALLOWED = ['#F2553F', '#C5371F', '#0A1128', '#FFFFFF', '#F7F8FB', '#DDE1EC', '#8790A8', '#5B6682', '#B9C0D8', '#16A34A', '#FBBF24', '#DC2626'];
 
 test('site uses only brand colors and declared tints', () => {
   const found = [...new Set((css.match(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g) || []).map((c) => c.toUpperCase()))];
@@ -12,34 +12,35 @@ test('site uses only brand colors and declared tints', () => {
   assert.deepStrictEqual(bad, [], `colors outside the brand: ${bad}`);
 });
 
-test('corners use the radius scale', () => {
-  const root = css.match(/:root\s*\{([^}]*)\}/)[1];
-  const scale = { xs: '4px', sm: '8px', md: '12px', lg: '16px', pill: '999px' };
-  for (const [k, v] of Object.entries(scale)) assert.match(root, new RegExp(`--r-${k}:\\s*${v};`), `--r-${k}`);
-  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
-  for (const [, selector, body] of rules) {
-    for (const m of body.matchAll(/border-radius\s*:\s*([^;]+)/g)) {
-      const value = m[1].trim();
-      assert.ok(value === '0' || value === 'inherit' || /^var\(--r-(xs|sm|md|lg|pill)\)$/.test(value), `"${value}" on ${selector.trim()}`);
-    }
+const rules = () => [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => [selector.trim(), body]);
+const root = css.match(/:root\s*\{([^}]*)\}/)[1];
+
+test('corners are 4px everywhere, through one token', () => {
+  assert.match(root, /--r:\s*4px;/);
+  for (const [selector, body] of rules()) {
+    for (const m of body.matchAll(/border-radius\s*:\s*([^;]+)/g)) assert.ok(['0', 'inherit', 'var(--r)'].includes(m[1].trim()), `"${m[1]}" on ${selector}`);
   }
 });
 
-test('site is dark-first', () => {
+test('pages are white with navy text, and lines instead of shadows and gradients', () => {
+  assert.match(root, /--bg:\s*var\(--white\);/);
+  assert.match(root, /--text:\s*var\(--navy\);/);
   const body = css.match(/(?:^|\n)body\s*\{([^}]*)\}/)[1];
-  assert.match(body, /background:\s*var\(--bg\)/);
-  assert.match(css, /--bg:\s*#060A1A;/);
-  assert.ok(!/\.section-tint\s*\{[^}]*var\(--tint\)/.test(css), 'no pale tinted sections');
-  for (const [, selector, body2] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    if (/background\s*:\s*var\(--white\)/.test(body2)) assert.ok(/\.btn|\.su-/.test(selector), `white background on ${selector.trim()}`);
-  }
+  assert.match(body, /color:\s*var\(--text\);\s*background:\s*var\(--bg\)/);
+  assert.doesNotMatch(css, /gradient\(|text-shadow|backdrop-filter|mix-blend-mode/);
+  for (const [selector, b] of rules()) for (const m of b.matchAll(/box-shadow:\s*([^;]+)/g)) assert.match(m[1], /^0 0 0 1px /, `soft shadow on ${selector}`);
 });
 
-test('orange text is never used on white', () => {
-  // orange (#F2553F) on white is 3.4:1; it may only be a fill, border or marker, never a text color on white
-  const textOrange = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , body]) => /(^|;)\s*color\s*:\s*var\(--orange\)/.test(body));
-  const allowed = ['.steps li::before', 'summary::after', '.eyebrow', '.stats b', 'a:hover'];  // v2 is dark-first: these sit on navy, never on white. Link hover uses the accent on the same dark pages.
-  for (const [, selector] of textOrange) assert.ok(allowed.some((a) => selector.includes(a)), `orange text on ${selector.trim()}`);
+test('orange is a fill, never text: it is only 3.4:1 on white', () => {
+  for (const [selector, body] of rules()) assert.doesNotMatch(body, /(^|[;\s])color\s*:\s*var\(--orange\)/, `orange text on ${selector}`);
+  assert.match(css, /\.btn-primary \{ background: var\(--orange\); color: var\(--navy\)/);
+});
+
+test('white text only sits on navy or a scanner color', () => {
+  const ok = ['.btn-primary:hover', '.btn-ghost:hover', '.result b', '.plan-badge', '.pick-badge', '.site-footer', '.compare:not(.compare-all) thead'];
+  for (const [selector, body] of rules()) {
+    if (/(^|[;\s])color\s*:\s*var\(--white\)/.test(body)) assert.ok(ok.some((o) => selector.includes(o)), `white text on ${selector}`);
+  }
 });
 
 test('logo files are the real DoorPass brand files', () => {
