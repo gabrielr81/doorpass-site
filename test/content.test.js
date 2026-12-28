@@ -1,5 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
 const { readSite } = require('./helpers');
 
 const html = readSite('index.html');
@@ -110,4 +112,13 @@ test('six venue types, including a school or league game', () => {
 test('no public trial code: codes come from our team (Gabriel, Dec 26, 2026)', () => {
   assert.doesNotMatch(html, /code=VIP|Start with a code/);
   assert.match(html, /Billed \$2,388 once a year\. You save \$600\./);
+});
+
+test('no page says another platform is needed to sell paid tickets: DoorPass sells them', () => {
+  const pub = path.join(__dirname, '..', 'public');
+  for (const d of fs.readdirSync(pub)) {
+    const file = path.join(pub, d, 'index.html');
+    if (!fs.existsSync(file)) continue;
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /(?:need|want|sell)[^.<]{0,40}paid (?:card checkout|ticket(?:s| sales))[^.<]{0,12} today/i, d);
+  }
 });
