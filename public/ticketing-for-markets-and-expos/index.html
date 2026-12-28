@@ -20,7 +20,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://doorpass.vip/ticketing-for-markets-and-expos/">
 <link rel="preload" href="/assets/fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/styles.css?v=4">
+<link rel="stylesheet" href="/css/styles.css?v=5">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -116,30 +116,41 @@
 <main id="main">
 
 <section class="hero page-hero">
-  <div class="wrap hero-copy">
-    <p class="crumbs"><a href="/">DoorPass</a> / Market and expo ticketing</p>
-    <h1>Ticketing for markets, expos and pop-ups</h1>
-    <p class="lead">A market has visitors and vendors, often over several days. DoorPass gives each its own ticket and checks them in at the gate in the browser.</p>
-    <div class="actions">
-      <a class="btn btn-primary" href="/start/" data-umami-event="get-started">Get started</a>
-      <a class="btn btn-ghost" href="https://demo.doorpass.vip">See the live demo</a>
+  <div class="wrap hero-split">
+    <div class="hero-copy">
+      <p class="crumbs"><a href="/">DoorPass</a> / Market and expo ticketing</p>
+      <h1>Ticketing for markets, expos and pop-ups</h1>
+      <p class="lead">A market has visitors and vendors, often over several days. DoorPass gives each its own ticket and checks them in at the gate in the browser.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/start/" data-umami-event="get-started">Get started</a>
+        <a class="btn btn-ghost" href="https://demo.doorpass.vip">See the live demo</a>
+      </div>
     </div>
+    <figure class="hero-media"><img src="/assets/photos/market-peppers-840-v1.webp" srcset="/assets/photos/market-peppers-560-v1.webp 560w, /assets/photos/market-peppers-840-v1.webp 840w" sizes="(min-width: 60rem) 29rem, 92vw" width="840" height="840" fetchpriority="high" alt="Fresh peppers on a stall at a farmers market"></figure>
   </div>
 </section>
 
 <section class="section">
-  <div class="wrap narrow">
+  <div class="wrap">
     <h2>What a market or expo gets</h2>
-    <ul class="ticks">
-      <li><strong>Start from a Market preset.</strong> Admin, New event offers a Market/expo preset with Visitor and Vendor ticket types, an hours and location page and a question about what vendors sell. Everything stays editable, and the event starts hidden.</li>
-      <li><strong>Day passes for multi-day shows.</strong> On an event that spans several days, tick which days each ticket type is valid on. The scanner admits a day pass once per valid day and refuses it on a wrong day with Not valid today. Ticket NOT used.</li>
-      <li><strong>Free or priced visitor tickets.</strong> Run free entry, or set prices and promo codes for early birds and sponsors. Paid tickets go through your own Stripe account, so the money goes straight to you, with no DoorPass fee on tickets on the Monthly plan.</li>
-      <li><strong>Extras.</strong> Add priced extras such as parking or merch to the same order.</li>
-      <li><strong>Re-entry at the gate.</strong> The preset allows re-entry, so visitors can leave and come back.</li>
-      <li><strong>Vendor check-in.</strong> Give vendors their own ticket type so you can see who has arrived and email the ones who have not.</li>
-      <li><strong>Offline scanning.</strong> Open the scanner on Wi-Fi first. It keeps scanning offline and syncs when the connection is back.</li>
-    </ul>
-    <p>DoorPass does not take vendor booth payments or assign booth locations. Vendors are a ticket type for check-in and communication.</p>
+    <div class="with-screens">
+      <div>
+        <ul class="ticks">
+          <li><strong>Start from a Market preset.</strong> Admin, New event offers a Market/expo preset with Visitor and Vendor ticket types, an hours and location page and a question about what vendors sell. Everything stays editable, and the event starts hidden.</li>
+          <li><strong>Day passes for multi-day shows.</strong> On an event that spans several days, tick which days each ticket type is valid on. The scanner admits a day pass once per valid day and refuses it on a wrong day with Not valid today. Ticket NOT used.</li>
+          <li><strong>Free or priced visitor tickets.</strong> Run free entry, or set prices and promo codes for early birds and sponsors. Paid tickets go through your own Stripe account, so the money goes straight to you, with no DoorPass fee on tickets on the Monthly plan.</li>
+          <li><strong>Extras.</strong> Add priced extras such as parking or merch to the same order.</li>
+          <li><strong>Re-entry at the gate.</strong> The preset allows re-entry, so visitors can leave and come back.</li>
+          <li><strong>Vendor check-in.</strong> Give vendors their own ticket type so you can see who has arrived and email the ones who have not.</li>
+          <li><strong>Offline scanning.</strong> Open the scanner on Wi-Fi first. It keeps scanning offline and syncs when the connection is back.</li>
+        </ul>
+        <p>DoorPass does not take vendor booth payments or assign booth locations. Vendors are a ticket type for check-in and communication.</p>
+      </div>
+      <div class="screens">
+        <figure><img src="/assets/shots/ticket-v5.webp" width="780" height="1386" loading="lazy" alt="A guest's DoorPass ticket on a phone: event name, date, guest name and a large QR code"><figcaption>What your guest gets</figcaption></figure>
+        <figure><img src="/assets/shots/offline-v1.webp" width="780" height="1386" loading="lazy" alt="DoorPass door scanner on a phone with the Offline ready badge, a Tap to scan button, Type code and Search name"><figcaption>The scanner at the gate</figcaption></figure>
+      </div>
+    </div>
   </div>
 </section>
 

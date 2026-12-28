@@ -300,6 +300,27 @@ p a:not(.btn):hover, p a:not(.btn):focus-visible, .doc a:not(.btn):hover, .doc a
 /* Comparison and use-case pages */
 .page-hero h1 { font-size: clamp(2.4rem, 5.5vw, 4rem); line-height: 1.05; }
 .page-hero .hero-copy > * { max-width: 46rem; }
+/* Words on the left, one picture on the right: a real room on venue pages, the real scanner on comparison and how-to pages */
+.hero-split { display: grid; gap: 2.25rem; align-items: center; }
+.hero-media { margin: 0; overflow: hidden; border-radius: var(--r-lg); }
+.hero-media img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.hero-screen { aspect-ratio: 1; display: grid; justify-items: center; padding-top: 2rem; background: var(--line); }
+.hero-screen img { width: min(62%, 17rem); aspect-ratio: auto; border-radius: var(--r-lg); }
+@media (min-width: 60rem) {
+  .hero-split { grid-template-columns: 1.15fr .85fr; gap: 4rem; }
+  .hero-media, .hero-media img { aspect-ratio: 1; }
+  .hero-screen { padding-top: 3rem; }
+  .hero-screen img { aspect-ratio: auto; }
+  .page-hero .hero-split h1 { font-size: clamp(2.6rem, 4.4vw, 3.6rem); }
+}
+.keep { white-space: nowrap; }
+/* A feature list beside what the guest and the staff see */
+.with-screens { display: grid; gap: 2.5rem; align-items: start; }
+.screens { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.screens figure { margin: 0; }
+.screens img { width: 100%; border: 1px solid var(--line); border-radius: var(--r-lg); }
+.screens figcaption { margin-top: .75rem; color: var(--muted); font-size: 1rem; line-height: 1.45; }
+@media (min-width: 60rem) { .with-screens { grid-template-columns: 1fr 1fr; gap: 4rem; } .screens { position: sticky; top: 6rem; } }
 .crumbs { font-size: .9rem; color: var(--muted); }
 .crumbs a:not(:hover):not(:focus-visible) { color: var(--text); }
 p.crumbs a, p.crumbs a:hover, p.crumbs a:focus-visible { text-decoration: none; }

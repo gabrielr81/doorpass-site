@@ -37,7 +37,7 @@
 (() => {
   const cta = document.querySelector('.sticky-cta');
   if (!cta || !('IntersectionObserver' in window)) { if (cta) cta.classList.add('is-shown'); return; }
-  const start = document.getElementById('hero') || document.querySelector('main h1') || document.querySelector('h1');
+  const start = document.getElementById('hero') || document.querySelector('.page-hero') || document.querySelector('main h1') || document.querySelector('h1');
   const href = cta.getAttribute('href') || '';
   const target = href.includes('#') ? document.getElementById(href.split('#')[1]) : null;
   let pastTop = false, targetVisible = false;
@@ -49,10 +49,9 @@
   if (start) start.insertAdjacentElement('afterend', sentinel);
   else document.body.insertAdjacentElement('afterbegin', sentinel);
   new IntersectionObserver((entries) => {
-    const e = entries[0];
-    pastTop = !e.isIntersecting && e.boundingClientRect.top < 0;
+    pastTop = !entries[entries.length - 1].isIntersecting;
     update();
-  }).observe(sentinel);
+  }, { rootMargin: '0px 0px 100000px 0px' }).observe(sentinel); // everything below the top edge counts as "not past", so a fast jump back up is never missed
   // Also hide it while a section that has its own call-to-action button is on screen (pricing, sign-up).
   const own = [...new Set([target, document.getElementById('pricing'), document.getElementById('signup')].filter(Boolean))];
   const visible = new Set();

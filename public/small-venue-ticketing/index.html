@@ -20,7 +20,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://doorpass.vip/small-venue-ticketing/">
 <link rel="preload" href="/assets/fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/styles.css?v=4">
+<link rel="stylesheet" href="/css/styles.css?v=5">
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -108,14 +108,17 @@
 <main id="main">
 
 <section class="hero page-hero">
-  <div class="wrap hero-copy">
-    <p class="crumbs"><a href="/">DoorPass</a> / Small venue ticketing</p>
-    <h1>Ticketing and door check-in for small venues</h1>
-    <p class="lead">DoorPass runs the door for nightclubs, bars, member clubs, promoters and small stages. Guests get QR tickets by email, staff scan them with any phone, and the door keeps working when the Wi-Fi drops.</p>
-    <div class="actions">
-      <a class="btn btn-primary" href="/start/" data-umami-event="get-started">Get started</a>
-      <a class="btn btn-ghost" href="https://demo.doorpass.vip">See the live demo</a>
+  <div class="wrap hero-split">
+    <div class="hero-copy">
+      <p class="crumbs"><a href="/">DoorPass</a> / Small venue ticketing</p>
+      <h1>Ticketing and door <span class="keep">check-in</span> for small venues</h1>
+      <p class="lead">DoorPass runs the door for nightclubs, bars, member clubs, promoters and small stages. Guests get QR tickets by email, staff scan them with any phone, and the door keeps working when the Wi-Fi drops.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/start/" data-umami-event="get-started">Get started</a>
+        <a class="btn btn-ghost" href="https://demo.doorpass.vip">See the live demo</a>
+      </div>
     </div>
+    <figure class="hero-media"><img src="/assets/photos/stage-floor-840-v1.webp" srcset="/assets/photos/stage-floor-560-v1.webp 560w, /assets/photos/stage-floor-840-v1.webp 840w" sizes="(min-width: 60rem) 29rem, 92vw" width="840" height="840" fetchpriority="high" alt="A musician's boots and pedals on a small stage with brick walls"></figure>
   </div>
 </section>
 
@@ -132,15 +135,23 @@
 </section>
 
 <section class="section section-navy">
-  <div class="wrap narrow">
+  <div class="wrap">
     <h2>Everything the door needs</h2>
-    <ul class="ticks">
-      <li><strong>QR tickets by email.</strong> Guests can add the event to their calendar. No app for them to download.</li>
-      <li><strong>Scan with the phones you already have.</strong> Staff open DoorPass in a browser and point the camera at the ticket.</li>
-      <li><strong>Offline door mode.</strong> Open the scanner on Wi-Fi before doors; it keeps scanning if the connection drops and syncs when it returns.</li>
-      <li><strong>Group orders, perks and member photo check-in.</strong> One buyer, many tickets; free drinks and VIP lines redeemed at the door; a member's photo shows at the scan.</li>
-      <li><strong>Your data stays yours.</strong> Your own isolated copy. Export your guest list any time, or connect your own CRM.</li>
-    </ul>
+    <div class="with-screens">
+      <div>
+        <ul class="ticks">
+          <li><strong>QR tickets by email.</strong> Guests can add the event to their calendar. No app for them to download.</li>
+          <li><strong>Scan with the phones you already have.</strong> Staff open DoorPass in a browser and point the camera at the ticket.</li>
+          <li><strong>Offline door mode.</strong> Open the scanner on Wi-Fi before doors; it keeps scanning if the connection drops and syncs when it returns.</li>
+          <li><strong>Group orders, perks and member photo check-in.</strong> One buyer, many tickets; free drinks and VIP lines redeemed at the door; a member's photo shows at the scan.</li>
+          <li><strong>Your data stays yours.</strong> Your own isolated copy. Export your guest list any time, or connect your own CRM.</li>
+        </ul>
+      </div>
+      <div class="screens">
+        <figure><img src="/assets/shots/door-v5.webp" width="780" height="1386" loading="lazy" alt="DoorPass scanner on a phone showing a full-screen green Admitted result with the guest's name and ticket type"><figcaption>What your staff see</figcaption></figure>
+        <figure><img src="/assets/shots/ticket-v5.webp" width="780" height="1386" loading="lazy" alt="A guest's DoorPass ticket on a phone: event name, date, guest name and a large QR code"><figcaption>What your guest gets</figcaption></figure>
+      </div>
+    </div>
   </div>
 </section>
 

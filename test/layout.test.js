@@ -167,3 +167,26 @@ test('page content never waits for a script to become visible, and comparisons n
 test('home page asks for a versioned stylesheet: browsers keep /css for 4 hours, so raise ?v= when the look changes', () => {
   assert.match(readSite('index.html'), /href="\/css\/styles\.css\?v=\d+"/);
 });
+
+test('every inner page opens with one real picture, and every picture on it exists and carries a version', () => {
+  const pub = path.join(root, 'public');
+  let pages = 0;
+  for (const d of fs.readdirSync(pub)) {
+    const file = path.join(pub, d, 'index.html');
+    if (!fs.existsSync(file)) continue;
+    const page = fs.readFileSync(file, 'utf8');
+    if (!page.includes('page-hero')) continue;
+    pages += 1;
+    const hero = page.match(/<section class="hero page-hero">[\s\S]*?<\/section>/)[0];
+    assert.strictEqual((hero.match(/<img\b/g) || []).length, 1, `${d}: one picture at the top`);
+    for (const [tag] of page.matchAll(/<img\b[^>]*>/g)) {
+      assert.match(tag, /alt="[^"]{10,}"/, d);
+      assert.match(tag, /width="\d+" height="\d+"/, d);
+      for (const [src] of tag.matchAll(/\/assets\/[^" ]+/g)) {
+        assert.match(src, /-v\d+\.webp$/, `${d}: ${src}`);
+        assert.ok(fs.existsSync(path.join(pub, src)), `${d}: ${src}`);
+      }
+    }
+  }
+  assert.ok(pages >= 38, `${pages} inner pages`);
+});
