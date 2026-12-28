@@ -125,6 +125,13 @@ test('no public trial code: codes come from our team (Gabriel, Dec 26, 2026)', (
   assert.match(html, /Billed \$2,388 once a year\. You save \$600\./);
 });
 
+test('no page shows a stand-in letter where a real number belongs, like "every N minutes"', () => {
+  const pub = path.join(__dirname, '..', 'public');
+  for (const f of fs.readdirSync(pub, { recursive: true }).filter((x) => x.endsWith('.html'))) {
+    assert.doesNotMatch(fs.readFileSync(path.join(pub, f), 'utf8'), /\b[NXY] (minutes?|hours?|days?|weeks?|tickets?|guests?|spots?|events?)\b/, f);
+  }
+});
+
 test('no page says another platform is needed to sell paid tickets: DoorPass sells them', () => {
   const pub = path.join(__dirname, '..', 'public');
   for (const d of fs.readdirSync(pub)) {
