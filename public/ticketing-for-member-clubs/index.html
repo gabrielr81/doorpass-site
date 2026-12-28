@@ -108,29 +108,40 @@
 <main id="main">
 
 <section class="hero page-hero">
-  <div class="wrap hero-copy">
-    <p class="crumbs"><a href="/">DoorPass</a> / Member club ticketing</p>
-    <h1>Ticketing and check-in for member clubs</h1>
-    <p class="lead">At a member club the front desk should know who is walking in. DoorPass checks members in with a QR scan and shows their photo and history on the same screen.</p>
-    <div class="actions">
-      <a class="btn btn-primary" href="/start/" data-umami-event="get-started">Get started</a>
-      <a class="btn btn-ghost" href="https://demo.doorpass.vip">See the live demo</a>
+  <div class="wrap hero-split">
+    <div class="hero-copy">
+      <p class="crumbs"><a href="/">DoorPass</a> / Member club ticketing</p>
+      <h1>Ticketing and <span class="keep">check-in</span> for member clubs</h1>
+      <p class="lead">At a member club the front desk should know who is walking in. DoorPass checks members in with a QR scan and shows their photo and history on the same screen.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/start/" data-umami-event="get-started">Get started</a>
+        <a class="btn btn-ghost" href="https://demo.doorpass.vip">See the live demo</a>
+      </div>
     </div>
+    <figure class="hero-media"><img src="/assets/photos/lounge-840-v1.webp" srcset="/assets/photos/lounge-560-v1.webp 560w, /assets/photos/lounge-840-v1.webp 840w" sizes="(min-width: 60rem) 29rem, 92vw" width="840" height="840" fetchpriority="high" alt="Drinks on a table in a warm, busy lounge"></figure>
   </div>
 </section>
 
 <section class="section">
-  <div class="wrap narrow">
+  <div class="wrap">
     <h2>What a member club gets</h2>
-    <ul class="ticks">
-      <li><strong>A front desk mode.</strong> Each scan checks the member in and shows their photo, member-since date, visit count and recent check-ins.</li>
-      <li><strong>Photos you control.</strong> Take a photo from the scan result or the person's profile with a webcam, a phone camera or an upload. Ask the member first. Staff tick that the member said yes before a photo is saved.</li>
-      <li><strong>Events for members and guests.</strong> Run member nights, classes and guest events with free or priced tickets, a guest list import and a waitlist when you sell out. DoorPass runs free and paid events and door lists. Paid tickets go through your own Stripe account, so the money goes straight to you, with no DoorPass fee on tickets on the Monthly plan.</li>
-      <li><strong>Name badges.</strong> Print a name badge when a guest is admitted, or print the whole list, on a DYMO LabelWriter with 30857 labels.</li>
-      <li><strong>Email your members.</strong> Send a message to everyone with a ticket, only those not checked in yet, or only those already in.</li>
-      <li><strong>Member data stays yours.</strong> Guests can delete their own data, and a member's photo goes with it. Each club runs its own copy of DoorPass.</li>
-    </ul>
-    <p>DoorPass is for tickets, guest lists and check-in. It does not bill membership dues.</p>
+    <div class="with-screens">
+      <div>
+        <ul class="ticks">
+          <li><strong>A front desk mode.</strong> Each scan checks the member in and shows their photo, member-since date, visit count and recent check-ins.</li>
+          <li><strong>Photos you control.</strong> Take a photo from the scan result or the person's profile with a webcam, a phone camera or an upload. Ask the member first. Staff tick that the member said yes before a photo is saved.</li>
+          <li><strong>Events for members and guests.</strong> Run member nights, classes and guest events with free or priced tickets, a guest list import and a waitlist when you sell out. DoorPass runs free and paid events and door lists. Paid tickets go through your own Stripe account, so the money goes straight to you, with no DoorPass fee on tickets on the Monthly plan.</li>
+          <li><strong>Name badges.</strong> Print a name badge when a guest is admitted, or print the whole list, on a DYMO LabelWriter with 30857 labels.</li>
+          <li><strong>Email your members.</strong> Send a message to everyone with a ticket, only those not checked in yet, or only those already in.</li>
+          <li><strong>Member data stays yours.</strong> Guests can delete their own data, and a member's photo goes with it. Each club runs its own copy of DoorPass.</li>
+        </ul>
+        <p>DoorPass is for tickets, guest lists and check-in. It does not bill membership dues.</p>
+      </div>
+      <div class="screens">
+        <figure><img src="/assets/shots/ticket-v5.webp" width="780" height="1386" loading="lazy" alt="A guest's DoorPass ticket on a phone: event name, date, guest name and a large QR code"><figcaption>What your guest gets</figcaption></figure>
+        <figure><img src="/assets/shots/desk-v1.webp" width="780" height="1386" loading="lazy" alt="DoorPass front desk on a phone: a member admitted, with their visits and a Take photo button"><figcaption>What the front desk sees</figcaption></figure>
+      </div>
+    </div>
   </div>
 </section>
 

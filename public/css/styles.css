@@ -304,7 +304,7 @@ p a:not(.btn):hover, p a:not(.btn):focus-visible, .doc a:not(.btn):hover, .doc a
 .hero-split { display: grid; gap: 2.25rem; align-items: center; }
 .hero-media { margin: 0; overflow: hidden; border-radius: var(--r-lg); }
 .hero-media img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-.hero-screen { display: grid; justify-items: center; aspect-ratio: 4 / 3; padding-top: 2rem; background: var(--line); }
+.hero-screen { aspect-ratio: 1; display: grid; justify-items: center; padding-top: 2rem; background: var(--line); }
 .hero-screen img { width: min(62%, 17rem); aspect-ratio: auto; border-radius: var(--r-lg); }
 @media (min-width: 60rem) {
   .hero-split { grid-template-columns: 1.15fr .85fr; gap: 4rem; }
@@ -313,6 +313,7 @@ p a:not(.btn):hover, p a:not(.btn):focus-visible, .doc a:not(.btn):hover, .doc a
   .hero-screen img { aspect-ratio: auto; }
   .page-hero .hero-split h1 { font-size: clamp(2.6rem, 4.4vw, 3.6rem); }
 }
+.keep { white-space: nowrap; }
 /* A feature list beside what the guest and the staff see */
 .with-screens { display: grid; gap: 2.5rem; align-items: start; }
 .screens { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }

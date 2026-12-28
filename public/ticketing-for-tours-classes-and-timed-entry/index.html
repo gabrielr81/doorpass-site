@@ -116,30 +116,41 @@
 <main id="main">
 
 <section class="hero page-hero">
-  <div class="wrap hero-copy">
-    <p class="crumbs"><a href="/">DoorPass</a> / Tours, classes and timed entry</p>
-    <h1>Ticketing for tours, classes and timed entry</h1>
-    <p class="lead">Tee times, tours and classes all run on time slots. DoorPass builds a day of slots in one step, caps each one, and checks guests in at the right time.</p>
-    <div class="actions">
-      <a class="btn btn-primary" href="/start/" data-umami-event="get-started">Get started</a>
-      <a class="btn btn-ghost" href="https://demo.doorpass.vip">See the live demo</a>
+  <div class="wrap hero-split">
+    <div class="hero-copy">
+      <p class="crumbs"><a href="/">DoorPass</a> / Tours, classes and timed entry</p>
+      <h1>Ticketing for tours, classes and timed entry</h1>
+      <p class="lead">Tee times, tours and classes all run on time slots. DoorPass builds a day of slots in one step, caps each one, and checks guests in at the right time.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="/start/" data-umami-event="get-started">Get started</a>
+        <a class="btn btn-ghost" href="https://demo.doorpass.vip">See the live demo</a>
+      </div>
     </div>
+    <figure class="hero-media"><img src="/assets/photos/museum-840-v1.webp" srcset="/assets/photos/museum-560-v1.webp 560w, /assets/photos/museum-840-v1.webp 840w" sizes="(min-width: 60rem) 29rem, 92vw" width="840" height="840" fetchpriority="high" alt="The grand hall of an old museum"></figure>
   </div>
 </section>
 
 <section class="section">
-  <div class="wrap narrow">
+  <div class="wrap">
     <h2>What a tour, class or timed-entry venue gets</h2>
-    <ul class="ticks">
-      <li><strong>Generate a whole day.</strong> Enter the first start, the last start, every N minutes, and the spots in each slot. DoorPass creates the slots.</li>
-      <li><strong>Or add them one by one.</strong> Add a slot with a start, an optional end, its spots and an optional name, such as a guide or a class level.</li>
-      <li><strong>Guests pick a slot.</strong> The slot is kept on the order and shows on the order page, the ticket page, the calendar file and the guest list CSV.</li>
-      <li><strong>The scanner checks the time.</strong> A slot ticket is valid from 30 minutes before the slot starts until it ends. Outside that: "Wrong time slot. Ticket NOT used." This works offline too.</li>
-      <li><strong>Door sales pick a slot.</strong> Walk-ups are recorded as cash, card reader or comp against a slot, so every slot count stays right.</li>
-      <li><strong>Groups and extras.</strong> Sell group tickets, and add priced extras such as parking or merch to the same order.</li>
-      <li><strong>Email everyone with a ticket.</strong> Message everyone with a ticket, only those not checked in yet, or only those already in.</li>
-    </ul>
-    <p>Events with no time slots work as before. A waitlist is not available on events with time slots.</p>
+    <div class="with-screens">
+      <div>
+        <ul class="ticks">
+          <li><strong>Generate a whole day.</strong> Enter the first start, the last start, every N minutes, and the spots in each slot. DoorPass creates the slots.</li>
+          <li><strong>Or add them one by one.</strong> Add a slot with a start, an optional end, its spots and an optional name, such as a guide or a class level.</li>
+          <li><strong>Guests pick a slot.</strong> The slot is kept on the order and shows on the order page, the ticket page, the calendar file and the guest list CSV.</li>
+          <li><strong>The scanner checks the time.</strong> A slot ticket is valid from 30 minutes before the slot starts until it ends. Outside that: "Wrong time slot. Ticket NOT used." This works offline too.</li>
+          <li><strong>Door sales pick a slot.</strong> Walk-ups are recorded as cash, card reader or comp against a slot, so every slot count stays right.</li>
+          <li><strong>Groups and extras.</strong> Sell group tickets, and add priced extras such as parking or merch to the same order.</li>
+          <li><strong>Email everyone with a ticket.</strong> Message everyone with a ticket, only those not checked in yet, or only those already in.</li>
+        </ul>
+        <p>Events with no time slots work as before. A waitlist is not available on events with time slots.</p>
+      </div>
+      <div class="screens">
+        <figure><img src="/assets/shots/ticket-v5.webp" width="780" height="1386" loading="lazy" alt="A guest's DoorPass ticket on a phone: event name, date, guest name and a large QR code"><figcaption>What your guest gets</figcaption></figure>
+        <figure><img src="/assets/shots/door-v5.webp" width="780" height="1386" loading="lazy" alt="DoorPass scanner on a phone showing a full-screen green Admitted result with the guest's name and ticket type"><figcaption>What your staff see</figcaption></figure>
+      </div>
+    </div>
   </div>
 </section>
 
