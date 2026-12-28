@@ -101,7 +101,18 @@ test('terms and privacy exist, name the provider and an effective date; privacy 
   assert.ok(html.includes('href="/terms.html"') && html.includes('href="/privacy.html"'));
 });
 
-test('nothing plays on its own', () => assert.ok(!/<(audio|video)\b/i.test(html)));
+test('nothing plays on its own: the scanner clip waits for a tap and loads nothing before it', () => {
+  assert.doesNotMatch(html, /<audio\b/i);
+  const clips = html.match(/<video\b[^>]*>/gi) || [];
+  assert.strictEqual(clips.length, 1);
+  assert.doesNotMatch(clips[0], /autoplay|\bloop\b/i);
+  for (const need of [/preload="none"/, /\bmuted\b/, /\bplaysinline\b/, /\bcontrols\b/, /poster="\/assets\/shots\/[^"]+-v\d+\.webp"/]) assert.match(clips[0], need);
+  const js = fs.readFileSync(path.join(__dirname, '..', 'public/js/clip.js'), 'utf8');
+  assert.strictEqual((js.match(/\.play\(\)/g) || []).length, 1);
+  assert.match(js, /button\.addEventListener\('click', \(\) => \{\s*const p = video\.play\(\)/);
+  const file = path.join(__dirname, '..', 'public', html.match(/<source src="([^"]+-v\d+\.mp4)"/)[1]);
+  assert.ok(fs.statSync(file).size < 600 * 1024, 'keep the clip small for phones');
+});
 
 test('six venue types, including a school or league game', () => {
   const list = html.match(/<ul class="venues">[\s\S]*?<\/ul>/)[0];

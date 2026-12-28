@@ -155,6 +155,18 @@ a[href^="tel:"] { white-space: nowrap; }
 .section-door .card { border-top: 0; padding: 0 0 1.75rem; }
 .section-door .data-card { margin-bottom: 0; padding-bottom: 0; }
 .section-door + .section { border-top: 0; }
+/* The answers beside a clip of the real scanner */
+.door-demo { display: grid; gap: 2.5rem; margin-bottom: clamp(2.5rem, 6vw, 4rem); }
+.door-demo h2 + .section-lead { margin-top: 1rem; }
+.door-demo .results { grid-template-columns: none; margin-bottom: 0; }
+.clip { position: relative; width: min(100%, 18.5rem); margin: 0 auto; }
+.clip video { display: block; width: 100%; height: auto; aspect-ratio: 600 / 1066; border: 1px solid var(--muted-on-navy); border-radius: var(--r-lg); background: var(--navy); }
+.clip figcaption { margin-top: 1rem; font-size: 1rem; line-height: 1.45; color: var(--muted-on-navy); }
+.clip-play { position: absolute; left: 50%; top: 59.5%; translate: -50% 0; white-space: nowrap; }
+.clip-play::before { content: ""; display: inline-block; vertical-align: -.12em; width: .8rem; height: .95rem; margin-right: .6rem; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.clip-play[hidden] { display: none; }
+@media (min-width: 40rem) { .door-demo .result { grid-template-columns: 11rem 1fr; gap: 1.5rem; align-items: center; } .door-demo .result span { padding-top: 0; } }
+@media (min-width: 60rem) { .door-demo { grid-template-columns: 1fr 18.5rem; gap: 5rem; align-items: center; } .clip { margin: 0; } }
 
 /* Who it's for: a photo beside a ruled list */
 .built { display: grid; gap: 2rem; align-items: start; }
@@ -182,6 +194,15 @@ a[href^="tel:"] { white-space: nowrap; }
 .shot-office img { aspect-ratio: 9 / 8; }
 .shot h3::before { content: counter(flow) ". "; }
 @media (min-width: 60rem) { .flow { grid-template-columns: 2fr 1fr 1fr; grid-template-rows: auto auto auto; gap: .4rem 1.75rem; } .shot { grid-row: span 3; grid-template-rows: subgrid; } .shot-office { grid-column: auto; } .shot-office p { max-width: 30rem; } }
+
+/* On phones the steps sit side by side at a readable size: swipe, with the edge of the next one showing. */
+@media (max-width: 39.99rem) {
+  .flow { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; gap: 1rem; margin-inline: calc(var(--gap) * -1); padding-inline: var(--gap); padding-bottom: .5rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gap); }
+  .shot { grid-row: span 3; grid-template-rows: subgrid; scroll-snap-align: start; }
+  .flow { grid-template-rows: auto auto auto; row-gap: .4rem; }
+  .shot-office { grid-column: auto; }
+  .shot-office img { aspect-ratio: 9 / 16; }
+}
 
 /* Data */
 .checks { display: grid; gap: .8rem; margin-top: 2rem; }

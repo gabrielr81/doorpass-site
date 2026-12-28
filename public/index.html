@@ -268,11 +268,14 @@
 <section id="how" class="section">
   <div class="wrap">
     <h2>Live in three steps.</h2>
-    <ol class="flow">
+    <ol class="flow" tabindex="0" aria-label="Three steps">
       <li class="shot shot-office">
         <h3>Create your event</h3>
         <p>Set the date, capacity, ticket types and perks. Presets fill in most of it, and every sale and check-in shows up here.</p>
-        <img src="/assets/shots/admin-v5.webp" width="1512" height="1344" loading="lazy" alt="DoorPass back office: the next event with tickets, check-ins and sales, totals for the venue, the list of live events, and a menu for Door, Front desk, Perks, Events, People, Staff and Log">
+        <picture>
+          <source media="(max-width: 39.99rem)" srcset="/assets/shots/event-page-v1.webp" width="780" height="1386">
+          <img src="/assets/shots/admin-v5.webp" width="1512" height="1344" loading="lazy" alt="DoorPass back office: the next event with tickets, check-ins and sales, and what sold this week">
+        </picture>
       </li>
       <li class="shot">
         <h3>Share your link</h3>
@@ -290,13 +293,24 @@
 
 <section id="control" class="section section-door">
   <div class="wrap">
-    <h2>You decide who gets in.</h2>
-    <p class="section-lead">Every scan gives your staff one clear answer, even when the Wi-Fi drops.</p>
-    <ul class="results" aria-label="Scan results">
-      <li class="result result-ok"><b>Admitted</b><span>Valid ticket, first scan. Wave them in.</span></li>
-      <li class="result result-check"><b>Check ID</b><span>Already scanned or a flagged ticket. Ask before letting them in.</span></li>
-      <li class="result result-deny"><b>Denied</b><span>Wrong event or unknown ticket. Not getting in.</span></li>
-    </ul>
+    <div class="door-demo">
+      <div class="door-copy">
+        <h2>You decide who gets in.</h2>
+        <p class="section-lead">Every scan gives your staff one clear answer, even when the Wi-Fi drops.</p>
+        <ul class="results" aria-label="Scan results">
+          <li class="result result-ok"><b>Admitted</b><span>Valid ticket, first scan. Wave them in.</span></li>
+          <li class="result result-deny"><b>Denied</b><span>Wrong event or unknown ticket. The screen says why.</span></li>
+          <li class="result result-check"><b>Check ID</b><span>Already scanned or a flagged ticket. Ask before letting them in.</span></li>
+        </ul>
+      </div>
+      <figure class="clip">
+        <video id="door-clip" width="600" height="1066" poster="/assets/shots/door-scan-poster-v1.webp" muted playsinline controls preload="none" aria-describedby="door-clip-text">
+          <source src="/assets/video/door-scan-v1.mp4" type="video/mp4">
+        </video>
+        <button type="button" class="btn btn-primary clip-play" hidden>Watch it scan</button>
+        <figcaption id="door-clip-text">The real scanner reading three sample tickets: one let in, one for another show, one already used. 12 seconds, no sound.</figcaption>
+      </figure>
+    </div>
     <ul class="cards cards-4">
       <li class="card"><h3>Works offline</h3><p>Open the scanner on Wi-Fi before doors. Scans keep working if the connection drops and sync when it returns.</p></li>
       <li class="card"><h3>Staff roles</h3><p>Admins run the back office. Door staff see only what they need, with guest details masked.</p></li>
@@ -437,5 +451,6 @@
 <!--#include virtual="/partials/footer.html" -->
 
 <script src="/js/pricing-calc.js" defer></script>
+<script src="/js/clip.js" defer></script>
 </body>
 </html>
