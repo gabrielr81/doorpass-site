@@ -6,3 +6,5 @@ Free to use, no credit needed: CC0 (Unsplash photos from before June 2017, copie
 | --- | --- |
 | club-hero-*.webp | Concert crowd (Unsplash).jpg, darkened where the headline sits; the 800 file is cropped for phones |
 | festival-field-*.webp | Audience enjoying a concert (Unsplash).jpg |
+| club-crowd-*.webp | Concert crowd (Unsplash).jpg, cropped square |
+| jazz-band-*.webp | Colorful jazz concert (Unsplash).jpg, cropped square |
